@@ -1,0 +1,89 @@
+.control-parametro {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 0.55rem;
+}
+
+.control-parametro:last-child {
+  margin-bottom: 0;
+}
+
+.control-parametro label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--texto-secundario);
+}
+
+.control-parametro output {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--texto-principal);
+  font-variant-numeric: tabular-nums;
+}
+
+.control-parametro input[type="range"] {
+  width: 100%;
+  accent-color: var(--acento-azul);
+  cursor: pointer;
+}
+
+#canvas-osciloscopio {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+}
+
+.leyenda-osciloscopio {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  margin-bottom: 4px;
+}
+
+.leyenda-flujo {
+  color: #0369a1;
+}
+
+.leyenda-fem {
+  color: #b45309;
+}
+
+/* Tabla compacta dentro de su cajón */
+.cajon-tabla {
+  width: min(540px, calc(100vw - 32px));
+}
+
+.contenedor-tabla {
+  max-height: 170px;
+  overflow: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  margin-top: 0.45rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 4px 6px;
+  text-align: right;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+  background: #f8fafc;
+  position: sticky;
+  top: 0;
+  color: var(--texto-secundario);
+}

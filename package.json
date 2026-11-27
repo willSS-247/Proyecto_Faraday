@@ -1,0 +1,11 @@
+{
+  "name": "laboratorio-faraday-uped",
+  "version": "2.0.0",
+  "description": "Simulador de la ley de inducción de Faraday y la ley de Lenz (Física III, UPED)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node tests/ejecutar.mjs && node tests/vistas.mjs && node scripts/empaquetar.mjs --comprobar",
+    "empaquetar": "node scripts/empaquetar.mjs"
+  }
+}

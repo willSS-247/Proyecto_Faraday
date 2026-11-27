@@ -1,0 +1,2276 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inducción electromagnética: ley de Faraday y ley de Lenz</title>
+  <meta name="description" content="Laboratorio virtual de Física III (UPED): un imán que se mueve dentro de una bobina induce una corriente según las leyes de Faraday y Lenz.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%232c2824'/%3E%3Crect x='5' y='12' width='11' height='8' fill='%23b3372f'/%3E%3Crect x='16' y='12' width='11' height='8' fill='%232f5f9a'/%3E%3C/svg%3E">
+  <style>
+/* Laboratorio de Física III: baquelita, latón, papel de escala y madera.
+   Los colores coinciden con js/vista/paleta.js. */
+:root {
+  --pared: #3f5249;
+  --pared-oscura: #313f38;
+  --baquelita: #2c2824;
+  --baquelita-clara: #3d3630;
+  --laton: #b8903a;
+  --laton-claro: #e0c373;
+  --laton-oscuro: #7a5f22;
+  --papel: #ece6d0;
+  --tinta: #2a2724;
+  --grabado: #d9c58f;
+  --norte: #b3372f;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: "Gill Sans", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font: 16px/1.45 var(--sans);
+  color: var(--papel);
+  background: linear-gradient(var(--pared), var(--pared-oscura)) fixed;
+}
+
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sin-js { margin: 0; padding: 1rem; background: #7a2a24; }
+
+.cabecera { max-width: 1500px; margin: 0 auto; padding: 18px 16px 10px; }
+.cabecera h1 { margin: 0; font: 600 2rem/1.1 var(--serif); letter-spacing: 0.01em; }
+.cabecera p { margin: 4px 0 0; color: var(--grabado); font-size: 0.95rem; }
+.cabecera::after { content: ""; display: block; margin-top: 12px; height: 3px; background: linear-gradient(90deg, var(--laton-claro), var(--laton) 40%, transparent); }
+
+.laboratorio {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 8px 16px 32px;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr) minmax(310px, 400px);
+  grid-template-areas: "mesa instrumentos" "controles instrumentos" "bitacora instrumentos";
+  align-items: start;
+}
+.mesa { grid-area: mesa; }
+.instrumentos { grid-area: instrumentos; position: sticky; top: 12px; }
+.controles { grid-area: controles; }
+.bitacora { grid-area: bitacora; }
+
+.panel {
+  background: var(--baquelita);
+  border: 1px solid #14110d;
+  border-radius: 2px;
+  padding: 14px 16px 16px;
+  box-shadow: inset 0 0 0 1px #4a4037;
+}
+.panel h2 {
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  font: 600 1.1rem var(--serif);
+  color: var(--laton-claro);
+  border-bottom: 1px solid #5a4a24;
+}
+
+canvas { display: block; width: 100%; height: auto; touch-action: none; }
+#lienzo { aspect-ratio: 16 / 9; border: 6px solid #6b4b2a; outline-offset: 2px; background: #a4af9f; cursor: default; }
+.instrumento { aspect-ratio: 4 / 3; }
+:focus-visible { outline: 3px solid var(--laton-claro); outline-offset: 2px; }
+
+.pista, .nota, .convencion { margin: 10px 0 0; color: var(--grabado); font-size: 0.9rem; }
+.convencion { font-size: 0.82rem; opacity: 0.85; }
+.lenz { min-height: 1.5em; margin: 8px 0 0; font: italic 1.05rem var(--serif); color: var(--laton-claro); }
+
+.lecturas {
+  margin: 12px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 4px;
+}
+.lectura { margin: 0; padding: 8px 10px; background: var(--baquelita-clara); border: 1px solid #14110d; }
+.lectura dt { font-size: 0.78rem; color: var(--grabado); }
+.lectura dd { margin: 2px 0 0; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.lectura output { font-weight: 600; }
+.lectura.destacada dd { color: var(--laton-claro); }
+
+.rejilla-controles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 22px; }
+.control { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; }
+.control label { grid-row: 1; color: var(--grabado); font-size: 0.92rem; }
+.control output { grid-row: 1; grid-column: 2; font-variant-numeric: tabular-nums; min-width: 4.5em; text-align: right; }
+.control input { grid-row: 2; grid-column: 1 / -1; }
+
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; background: transparent; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 6px; background: linear-gradient(#14110d, #3a322b); border: 1px solid #5a4a24; }
+input[type="range"]::-moz-range-track { height: 6px; background: linear-gradient(#14110d, #3a322b); border: 1px solid #5a4a24; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 24px; margin-top: -10px; background: linear-gradient(90deg, var(--laton-oscuro), var(--laton-claro) 45%, var(--laton-oscuro)); border: 1px solid #3b2d0c; border-radius: 1px; }
+input[type="range"]::-moz-range-thumb { width: 12px; height: 22px; background: linear-gradient(90deg, var(--laton-oscuro), var(--laton-claro) 45%, var(--laton-oscuro)); border: 1px solid #3b2d0c; border-radius: 1px; }
+
+.casilla { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--grabado); }
+.casilla input { width: 22px; height: 22px; accent-color: var(--laton); }
+
+.botonera { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+.boton {
+  font: 600 0.95rem var(--sans);
+  min-height: 44px;
+  padding: 0 16px;
+  color: var(--tinta);
+  background: linear-gradient(var(--laton-claro), var(--laton));
+  border: 1px solid var(--laton-oscuro);
+  border-bottom-width: 4px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.boton:hover { background: linear-gradient(#ecd28c, #c59d45); }
+.boton:active, .boton[aria-pressed="true"] { border-bottom-width: 1px; transform: translateY(3px); background: linear-gradient(var(--laton), #a07d2c); }
+.boton-secundario { color: var(--grabado); background: linear-gradient(var(--baquelita-clara), #2f2924); border-color: #5a4a24; }
+.boton-secundario:hover { background: linear-gradient(#4a4138, #362f29); }
+.boton-secundario:active, .boton-secundario[aria-pressed="true"] { background: #231f1b; }
+.instrumentos .boton { width: 100%; margin-top: 10px; }
+
+.fila-selectores { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 8px 0 14px; font-size: 0.85rem; color: var(--grabado); }
+.fila-selectores label { display: block; margin-bottom: 3px; }
+.fila-selectores select { width: 100%; }
+select { font: inherit; padding: 6px 8px; min-height: 36px; color: var(--papel); background: var(--baquelita-clara); border: 1px solid #5a4a24; border-radius: 2px; }
+
+.contador { margin-left: auto; color: var(--grabado); font-size: 0.9rem; }
+.tabla-envoltorio { margin-top: 12px; max-height: 300px; overflow: auto; border: 1px solid #14110d; }
+table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+th { position: sticky; top: 0; padding: 6px 8px; text-align: right; font-weight: 600; color: var(--tinta); background: var(--laton); }
+td { padding: 5px 8px; text-align: right; border-top: 1px solid #14110d; }
+tbody tr:nth-child(odd) { background: var(--baquelita-clara); }
+.quitar { font: inherit; font-size: 0.8rem; padding: 2px 8px; color: var(--grabado); background: transparent; border: 1px solid #5a4a24; border-radius: 2px; cursor: pointer; }
+
+#aviso { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); max-width: min(90vw, 560px); padding: 12px 18px; background: #7a2a24; border: 1px solid #c9776e; border-radius: 2px; box-shadow: 0 2px 0 #14110d; z-index: 10; }
+
+@media (max-width: 980px) {
+  .laboratorio { grid-template-columns: minmax(0, 1fr); grid-template-areas: "mesa" "instrumentos" "controles" "bitacora"; }
+  .instrumentos { position: static; }
+  .cabecera h1 { font-size: 1.6rem; }
+  .contador { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+</style>
+  
+</head>
+<body>
+  <noscript><p class="sin-js">Este laboratorio necesita JavaScript activado para funcionar.</p></noscript>
+
+  <header class="cabecera">
+    <h1>Inducción electromagnética</h1>
+    <p>Ley de Faraday y ley de Lenz. Laboratorio virtual de Física III, UPED.</p>
+  </header>
+
+  <main class="laboratorio">
+    <section class="panel mesa" aria-labelledby="t-mesa">
+      <h2 id="t-mesa">Mesa de trabajo</h2>
+      <canvas id="lienzo" width="1280" height="720" tabindex="0"
+        aria-label="Mesa de trabajo con un imán de barra y una bobina de cobre. Arrastra el imán con el puntero o muévelo con las flechas izquierda y derecha."></canvas>
+      <p class="pista">Arrastra el imán con el puntero, o muévelo con las flechas del teclado. También puedes iniciar el oscilador.</p>
+      <p id="lenz-texto" class="lenz"></p>
+      <dl class="lecturas">
+        <div class="lectura"><dt>Tiempo</dt><dd><output id="v-t">0.00</output> s</dd></div>
+        <div class="lectura"><dt>Posición del imán</dt><dd><output id="v-x">0.0</output> cm</dd></div>
+        <div class="lectura"><dt>Velocidad</dt><dd><output id="v-v">0.0</output> cm/s</dd></div>
+        <div class="lectura"><dt>Flujo por espira, Φ<sub>B</sub></dt><dd><output id="v-flujo">0.0000</output> mWb</dd></div>
+        <div class="lectura destacada"><dt>Fem inducida, ε</dt><dd><output id="v-fem">0.000</output> V</dd></div>
+        <div class="lectura destacada"><dt>Corriente, I</dt><dd><output id="v-i">0.00</output> mA</dd></div>
+        <div class="lectura"><dt>Potencia, ε·I</dt><dd><output id="v-p">0.000</output> mW</dd></div>
+        <div class="lectura"><dt>Fuerza de Lenz sobre el imán</dt><dd><output id="v-f">0.00</output> mN</dd></div>
+      </dl>
+      <p class="convencion">Convención: +x apunta a la derecha. El flujo es positivo si va hacia +x, e I &gt; 0 es el sentido antihorario visto desde la derecha, que crea un campo inducido hacia +x. Se desprecia la autoinducción de la bobina.</p>
+    </section>
+
+    <section class="panel instrumentos" aria-labelledby="t-instrumentos">
+      <h2 id="t-instrumentos">Instrumentos</h2>
+      <canvas id="canvas-galv" class="instrumento" width="400" height="300" role="img"
+        aria-label="Galvanómetro de cero central que indica el sentido y la magnitud de la corriente inducida."></canvas>
+      <div class="fila-selectores">
+        <div><label for="sel-rango">Rango del galvanómetro</label><select id="sel-rango"></select></div>
+      </div>
+      <canvas id="canvas-osc" class="instrumento" width="400" height="300" role="img"
+        aria-label="Osciloscopio de doble trazo: flujo magnético por espira y fem inducida en función del tiempo."></canvas>
+      <div class="fila-selectores">
+        <div><label for="sel-tiempo">Base de tiempo</label><select id="sel-tiempo"></select></div>
+        <div><label for="sel-flujo">CH1, flujo</label><select id="sel-flujo"></select></div>
+        <div><label for="sel-fem">CH2, fem</label><select id="sel-fem"></select></div>
+      </div>
+      <button type="button" id="btn-congelar" class="boton boton-secundario" aria-pressed="false">Congelar</button>
+    </section>
+
+    <section class="panel controles" aria-labelledby="t-controles">
+      <h2 id="t-controles">Parámetros</h2>
+      <div class="rejilla-controles">
+        <div class="control"><label for="ctl-espiras">Espiras, N</label><input type="range" id="ctl-espiras"><output id="sal-espiras" for="ctl-espiras"></output></div>
+        <div class="control"><label for="ctl-campo">Campo del imán, B</label><input type="range" id="ctl-campo"><output id="sal-campo" for="ctl-campo"></output></div>
+        <div class="control"><label for="ctl-area">Área de la espira, A</label><input type="range" id="ctl-area"><output id="sal-area" for="ctl-area"></output></div>
+        <div class="control"><label for="ctl-resistencia">Resistencia, R</label><input type="range" id="ctl-resistencia"><output id="sal-resistencia" for="ctl-resistencia"></output></div>
+        <div class="control"><label for="ctl-frecuencia">Frecuencia del oscilador</label><input type="range" id="ctl-frecuencia"><output id="sal-frecuencia" for="ctl-frecuencia"></output></div>
+      </div>
+      <div class="casilla">
+        <input type="checkbox" id="chk-frenado">
+        <label for="chk-frenado">Frenado de Lenz sobre el imán</label>
+      </div>
+      <p class="nota">Con el frenado activo, el oscilador es un resorte y la fuerza de Lenz hace que el imán pierda energía, la misma que disipa la resistencia. La frecuencia es entonces la natural del resorte.</p>
+      <p class="nota">B es la remanencia del imán. La polaridad actual es: <strong id="estado-polaridad">N a la derecha</strong>.</p>
+      <div class="botonera">
+        <button type="button" id="btn-polaridad" class="boton">Invertir polaridad</button>
+        <button type="button" id="btn-oscilador" class="boton" aria-pressed="false">Iniciar oscilador</button>
+        <button type="button" id="btn-reiniciar" class="boton boton-secundario">Reiniciar</button>
+      </div>
+    </section>
+
+    <section class="panel bitacora" aria-labelledby="t-bitacora">
+      <h2 id="t-bitacora">Bitácora de mediciones</h2>
+      <div class="botonera">
+        <button type="button" id="btn-registrar" class="boton">Registrar lectura</button>
+        <button type="button" id="btn-exportar" class="boton boton-secundario">Exportar CSV</button>
+        <button type="button" id="btn-limpiar" class="boton boton-secundario">Limpiar</button>
+        <span id="bitacora-contador" class="contador">0 lecturas</span>
+      </div>
+      <p id="bitacora-vacia" class="nota">Aún no hay lecturas. Mueve el imán y pulsa «Registrar lectura».</p>
+      <div class="tabla-envoltorio">
+        <table>
+          <caption class="oculto">Lecturas registradas</caption>
+          <thead>
+            <tr><th scope="col">N.º</th><th scope="col">t (s)</th><th scope="col">x (cm)</th><th scope="col">v (cm/s)</th><th scope="col">Φ<sub>B</sub> (mWb)</th><th scope="col">ε (V)</th><th scope="col">I (mA)</th><th scope="col"><span class="oculto">Acciones</span></th></tr>
+          </thead>
+          <tbody id="tabla-cuerpo"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="aviso" role="alert" hidden></div>
+<script>
+(() => {
+'use strict';
+/**
+ * Constantes únicas del laboratorio (fuente de verdad).
+ * En la interfaz las longitudes van en cm; en los cálculos se convierten a SI.
+ */
+const MU0 = 4e-7 * Math.PI; // permeabilidad del vacío, H/m
+
+const ESCALA = Object.freeze({ PX_POR_CM: 24, ANCHO_PX: 1280, ALTO_PX: 720 });
+
+/** Rangos válidos de cada parámetro. Los usan los setters, los mensajes de error y los sliders del HTML. */
+const LIMITES = Object.freeze({
+  espiras: Object.freeze({ min: 50, max: 500, paso: 10, unidad: 'espiras' }),
+  campoT: Object.freeze({ min: 0.2, max: 1.3, paso: 0.05, unidad: 'T' }),
+  areaCm2: Object.freeze({ min: 6, max: 30, paso: 1, unidad: 'cm²' }),
+  resistenciaOhm: Object.freeze({ min: 10, max: 100, paso: 5, unidad: 'Ω' }),
+  frecuenciaHz: Object.freeze({ min: 0.1, max: 1, paso: 0.05, unidad: 'Hz' }),
+  posicionCm: Object.freeze({ min: -18, max: 18, paso: 0.1, unidad: 'cm' }),
+});
+
+const DEFECTO = Object.freeze({
+  espiras: 250,
+  campoT: 1.0,
+  areaCm2: 12,
+  resistenciaOhm: 15,
+  frecuenciaHz: 0.5,
+  posicionInicialCm: -12,
+  amplitudOsciladorCm: 12,
+});
+
+/** Dimensiones físicas del imán (cilindro magnetizado a lo largo de su eje) y de la bobina. */
+const GEOMETRIA = Object.freeze({ longitudImanCm: 6, radioImanCm: 0.9, longitudBobinaCm: 5.4, densidadImanKgM3: 7500 });
+
+const SIMULACION = Object.freeze({
+  pasoS: 1 / 240, // paso fijo: el resultado no depende de los fps
+  maxFotogramaS: 0.1, // tope de tiempo real que se simula por fotograma
+  umbralCorrienteMa: 0.05, // por debajo se considera que no hay corriente inducida
+  tauSeguimientoS: 0.015, // suavizado del arrastre con el mouse
+});
+
+/** Geometría de la escena (coordenadas lógicas de 1280 × 720 px). */
+const ORIGEN_X_PX = ESCALA.ANCHO_PX / 2;
+const EJE_Y_PX = 300;
+const MESA_Y_PX = 430;
+const REGLA = Object.freeze({ x0: 16, x1: 1264, y0: 628, alto: 62 });
+const POSTES = Object.freeze({
+  izquierdo: Object.freeze({ x: ORIGEN_X_PX - 72, y: 540 }),
+  derecho: Object.freeze({ x: ORIGEN_X_PX + 72, y: 540 }),
+});
+
+const cmAPx = (cm) => ORIGEN_X_PX + cm * ESCALA.PX_POR_CM;
+const pxACm = (px) => (px - ORIGEN_X_PX) / ESCALA.PX_POR_CM;
+const largoPx = (cm) => cm * ESCALA.PX_POR_CM;
+
+/** Cuántas espiras se dibujan (una por cada ≈40 reales, entre 5 y 13). */
+function espirasVisibles(espiras) {
+  return Math.min(13, Math.max(5, Math.round(espiras / 40)));
+}
+
+/** Puntero (mouse o pantalla táctil) y teclado: mueven el imán a través de la fuente manual. */
+class ControladorEntrada {
+  #canvas;
+  #escena;
+  #sim;
+  #arrastrando = false;
+  #desfaseCm = 0;
+
+  constructor(canvas, escena, simulacion) {
+    this.#canvas = canvas;
+    this.#escena = escena;
+    this.#sim = simulacion;
+    canvas.addEventListener('pointerdown', (e) => this.#presionar(e));
+    canvas.addEventListener('pointermove', (e) => this.#mover(e));
+    for (const tipo of ['pointerup', 'pointercancel']) canvas.addEventListener(tipo, (e) => this.#soltar(e));
+    canvas.addEventListener('keydown', (e) => this.#teclado(e));
+  }
+
+  #presionar(e) {
+    const p = this.#escena.puntoLogico(e.clientX, e.clientY);
+    if (!this.#escena.imanContiene(p.x, p.y, this.#sim.iman)) return;
+    e.preventDefault();
+    this.#canvas.setPointerCapture(e.pointerId);
+    this.#sim.usarOscilador(false);
+    this.#desfaseCm = this.#sim.iman.posicionXCm - pxACm(p.x);
+    this.#sim.manual.fijarObjetivoCm(this.#sim.iman.posicionXCm);
+    this.#arrastrando = true;
+    this.#canvas.style.cursor = 'grabbing';
+  }
+
+  #mover(e) {
+    const p = this.#escena.puntoLogico(e.clientX, e.clientY);
+    if (this.#arrastrando) this.#sim.manual.fijarObjetivoCm(pxACm(p.x) + this.#desfaseCm);
+    else this.#canvas.style.cursor = this.#escena.imanContiene(p.x, p.y, this.#sim.iman) ? 'grab' : 'default';
+  }
+
+  #soltar(e) {
+    if (!this.#arrastrando) return;
+    this.#arrastrando = false;
+    this.#canvas.releasePointerCapture?.(e.pointerId);
+    this.#canvas.style.cursor = 'grab';
+  }
+
+  #teclado(e) {
+    const direccion = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!direccion) return;
+    e.preventDefault();
+    this.#sim.usarOscilador(false);
+    const base = this.#sim.manual.objetivoCm ?? this.#sim.iman.posicionXCm; // las pulsaciones rápidas se acumulan
+    this.#sim.manual.fijarObjetivoCm(base + direccion * (e.shiftKey ? 3 : 0.75));
+  }
+}
+
+/** Jerarquía de excepciones del laboratorio. Todas heredan de ErrorLaboratorio. */
+class ErrorLaboratorio extends Error {
+  constructor(mensaje, opciones) {
+    super(mensaje, opciones);
+    this.name = new.target.name;
+  }
+}
+
+/** Un parámetro está fuera de su rango o no es un número. */
+class ErrorValidacion extends ErrorLaboratorio {
+  constructor(parametro, valor, limites) {
+    super(`${parametro}: el valor ${valor} no es válido; debe estar entre ${limites.min} y ${limites.max} ${limites.unidad}.`);
+    this.parametro = parametro;
+    this.valor = valor;
+    this.limites = limites;
+  }
+}
+
+/** El modelo físico recibió un estado imposible. */
+class ErrorFisico extends ErrorLaboratorio {}
+
+/** No se pudo registrar o exportar una medición. */
+class ErrorExportacion extends ErrorLaboratorio {}
+
+/** Una clase abstracta no recibió la implementación de un método del contrato. */
+class ErrorNoImplementado extends ErrorLaboratorio {
+  constructor(clase, metodo) {
+    super(`${clase} debe implementar ${metodo}().`);
+  }
+}
+
+/** Devuelve el valor si es un número finito dentro de los límites; si no, lanza ErrorValidacion. */
+function validarRango(parametro, valor, limites, { entero = false } = {}) {
+  const valido =
+    typeof valor === 'number' &&
+    Number.isFinite(valor) &&
+    valor >= limites.min &&
+    valor <= limites.max &&
+    (!entero || Number.isInteger(valor));
+  if (!valido) throw new ErrorValidacion(parametro, valor, limites);
+  return valor;
+}
+
+/** Convierte la bitácora a CSV (UTF-8 con BOM, coma como separador, punto decimal). */
+class ExportadorCsv {
+  static generar(filas) {
+    if (!filas.length) throw new ErrorExportacion('No hay mediciones registradas para exportar.');
+    const columnas = Object.keys(filas[0]);
+    const celda = (valor) =>
+      typeof valor === 'number' ? String(Number(valor.toPrecision(9))) : `"${String(valor).replaceAll('"', '""')}"`;
+    const lineas = [columnas.map(celda).join(',')];
+    for (const fila of filas) lineas.push(columnas.map((c) => celda(fila[c])).join(','));
+    return lineas.join('\r\n');
+  }
+
+  static descargar(texto, nombre = 'faraday-mediciones.csv') {
+    try {
+      const blob = new Blob(['\ufeff', texto], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const enlace = document.createElement('a');
+      enlace.href = url;
+      enlace.download = nombre;
+      document.body.append(enlace);
+      enlace.click();
+      enlace.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (causa) {
+      throw new ErrorExportacion('El navegador no pudo crear el archivo CSV.', { cause: causa });
+    }
+  }
+}
+
+/** Base de los instrumentos que se dibujan en su propio canvas. Contrato: renderizar(ctx, ancho, alto). */
+class InstrumentoCanvas {
+  #canvas;
+  #ctx;
+  #ancho = 400;
+  #alto = 300;
+  #densidad = 1;
+
+  constructor(canvas) {
+    if (new.target === InstrumentoCanvas) throw new ErrorNoImplementado('InstrumentoCanvas', 'constructor (clase abstracta)');
+    this.#canvas = canvas;
+    this.#ctx = canvas.getContext('2d');
+    this.ajustarTamano(this.#ancho, this.#alto, 1);
+  }
+
+  /** Ajusta la resolución interna al tamaño en pantalla (hasta 1.5× de densidad). */
+  ajustarTamano(anchoCss, altoCss, densidad = 1) {
+    this.#ancho = Math.max(1, anchoCss);
+    this.#alto = Math.max(1, altoCss);
+    this.#densidad = Math.min(densidad, 1.5);
+    this.#canvas.width = Math.max(1, Math.round(this.#ancho * this.#densidad));
+    this.#canvas.height = Math.max(1, Math.round(this.#alto * this.#densidad));
+  }
+
+  dibujar() {
+    const ctx = this.#ctx;
+    ctx.setTransform(this.#densidad, 0, 0, this.#densidad, 0, 0);
+    ctx.clearRect(0, 0, this.#ancho, this.#alto);
+    this.renderizar(ctx, this.#ancho, this.#alto);
+  }
+
+  renderizar(/* ctx, ancho, alto */) {
+    throw new ErrorNoImplementado(this.constructor.name, 'renderizar');
+  }
+
+  /** Dibuja en un espacio de diseño de 400 × 300 centrado y escalado al canvas. */
+  escalarAlEspacioDeDiseno(ctx, ancho, alto) {
+    const s = Math.min(ancho / 400, alto / 300);
+    ctx.translate((ancho - 400 * s) / 2, (alto - 300 * s) / 2);
+    ctx.scale(s, s);
+  }
+}
+
+/** Colores de los dibujos. Los mismos valores están como variables en css/laboratorio.css. */
+const PALETA = Object.freeze({
+  paredClara: '#bcc5b3',
+  paredOscura: '#a4af9f',
+  maderaClara: '#b08a5c',
+  maderaOscura: '#7d5c38',
+  maderaBorde: '#4a3420',
+  latonClaro: '#e0c373',
+  latonMedio: '#b8903a',
+  latonOscuro: '#7a5f22',
+  baquelita: '#2c2824',
+  papel: '#ece6d0',
+  tinta: '#2a2724',
+  cobre: '#b4693a',
+  cobreClaro: '#e0a56e',
+  cobreOscuro: '#7a4423',
+  polosNorte: '#b3372f',
+  polosSur: '#2f5f9a',
+  pantalla: '#0d1511',
+  reticula: '#21402f',
+  trazoFlujo: '#ffd24d',
+  trazoFem: '#62e0d0',
+});
+
+/** Rectángulo con esquinas redondeadas (sin depender de ctx.roundRect). */
+function rectRedondeado(ctx, x, y, ancho, alto, radio) {
+  const r = Math.min(radio, ancho / 2, alto / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + ancho, y, x + ancho, y + alto, r);
+  ctx.arcTo(x + ancho, y + alto, x, y + alto, r);
+  ctx.arcTo(x, y + alto, x, y, r);
+  ctx.arcTo(x, y, x + ancho, y, r);
+  ctx.closePath();
+}
+
+/** Triángulo (punta de flecha) centrado en (x, y), orientado según angulo (rad). Solo construye el trazo. */
+function punta(ctx, x, y, angulo, largo, ancho) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angulo);
+  ctx.beginPath();
+  ctx.moveTo(largo / 2, 0);
+  ctx.lineTo(-largo / 2, ancho / 2);
+  ctx.lineTo(-largo / 2, -ancho / 2);
+  ctx.closePath();
+  ctx.restore();
+}
+
+const RANGOS_MA = Object.freeze([5, 50, 500]);
+const FRECUENCIA_NATURAL = 16; // rad/s
+const AMORTIGUAMIENTO = 0.7;
+const ANGULO_MAXIMO = (48 * Math.PI) / 180;
+const PIVOTE = Object.freeze({ x: 200, y: 250 });
+
+const formatoMarca = (valor) => (Number.isInteger(valor) ? String(valor) : valor.toFixed(1)).replace('-', '−');
+
+/** Galvanómetro analógico de cero central: la aguja es un oscilador amortiguado que sigue a I. */
+class Galvanometro extends InstrumentoCanvas {
+  #rangoMa = 50;
+  #desviacion = 0; // fracción del fondo de escala (−1 a 1)
+  #velocidad = 0;
+  #corrienteMa = 0;
+
+  get rangoMa() {
+    return this.#rangoMa;
+  }
+  set rangoMa(valor) {
+    if (!RANGOS_MA.includes(valor)) {
+      throw new ErrorValidacion('Rango del galvanómetro', valor, { min: RANGOS_MA[0], max: RANGOS_MA.at(-1), unidad: 'mA' });
+    }
+    this.#rangoMa = valor;
+  }
+  get sobrecarga() {
+    return Math.abs(this.#corrienteMa) > this.#rangoMa;
+  }
+  get desviacion() {
+    return this.#desviacion;
+  }
+
+  /** Avanza la dinámica de la aguja dtS segundos con la corriente dada (se llama en cada paso fijo). */
+  integrar(corrienteMa, dtS) {
+    this.#corrienteMa = corrienteMa;
+    const objetivo = Math.max(-1.05, Math.min(1.05, corrienteMa / this.#rangoMa));
+    const aceleracion =
+      FRECUENCIA_NATURAL ** 2 * (objetivo - this.#desviacion) - 2 * AMORTIGUAMIENTO * FRECUENCIA_NATURAL * this.#velocidad;
+    this.#velocidad += aceleracion * dtS;
+    this.#desviacion += this.#velocidad * dtS;
+  }
+
+  reiniciar() {
+    this.#desviacion = 0;
+    this.#velocidad = 0;
+    this.#corrienteMa = 0;
+  }
+
+  renderizar(ctx, ancho, alto) {
+    this.escalarAlEspacioDeDiseno(ctx, ancho, alto);
+    this.#caja(ctx);
+    this.#escala(ctx);
+    this.#indicadores(ctx);
+    this.#aguja(ctx);
+  }
+
+  #caja(ctx) {
+    const latón = ctx.createLinearGradient(0, 0, 400, 300);
+    latón.addColorStop(0, PALETA.latonClaro);
+    latón.addColorStop(0.5, PALETA.latonMedio);
+    latón.addColorStop(1, PALETA.latonOscuro);
+    ctx.fillStyle = latón;
+    rectRedondeado(ctx, 4, 4, 392, 292, 20);
+    ctx.fill();
+    ctx.fillStyle = PALETA.papel;
+    rectRedondeado(ctx, 24, 24, 352, 252, 10);
+    ctx.fill();
+    ctx.strokeStyle = '#5a4a24';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  #escala(ctx) {
+    const radio = 188;
+    ctx.save();
+    rectRedondeado(ctx, 24, 24, 352, 252, 10);
+    ctx.clip();
+    ctx.strokeStyle = PALETA.tinta;
+    ctx.fillStyle = PALETA.tinta;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(PIVOTE.x, PIVOTE.y, radio, -Math.PI / 2 - ANGULO_MAXIMO, -Math.PI / 2 + ANGULO_MAXIMO);
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '15px Georgia, "Times New Roman", serif';
+    for (let i = -20; i <= 20; i++) {
+      const a = (i / 20) * ANGULO_MAXIMO;
+      const largo = i % 10 === 0 ? 22 : i % 5 === 0 ? 15 : 9;
+      ctx.lineWidth = i % 10 === 0 ? 2 : 1;
+      const seno = Math.sin(a);
+      const coseno = Math.cos(a);
+      ctx.beginPath();
+      ctx.moveTo(PIVOTE.x + radio * seno, PIVOTE.y - radio * coseno);
+      ctx.lineTo(PIVOTE.x + (radio - largo) * seno, PIVOTE.y - (radio - largo) * coseno);
+      ctx.stroke();
+      if (i % 10 === 0) {
+        ctx.fillText(formatoMarca((i / 20) * this.#rangoMa), PIVOTE.x + (radio - 38) * seno, PIVOTE.y - (radio - 38) * coseno);
+      }
+    }
+    ctx.restore();
+  }
+
+  #indicadores(ctx) {
+    ctx.fillStyle = PALETA.tinta;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = 'italic 24px Georgia, "Times New Roman", serif';
+    ctx.fillText('mA', 200, 150);
+    ctx.font = '14px "Gill Sans", "Trebuchet MS", sans-serif';
+    ctx.fillText('galvanómetro de cero central', 200, 174);
+    ctx.textAlign = 'left';
+    ctx.fillText(`rango ±${this.#rangoMa} mA`, 40, 50);
+    // Lámpara de sobrecarga.
+    const encendida = this.sobrecarga;
+    ctx.fillStyle = encendida ? '#e0382c' : '#6b3a34';
+    ctx.beginPath();
+    ctx.arc(352, 46, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#2a2724';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = PALETA.tinta;
+    ctx.textAlign = 'right';
+    ctx.fillText('sobrecarga', 366, 70);
+    ctx.textAlign = 'left';
+    // Bornes.
+    for (const [x, color, signo] of [[70, '#26221f', '−'], [330, '#a3302a', '+']]) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, 258, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = PALETA.papel;
+      ctx.font = 'bold 13px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(signo, x, 258);
+    }
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  #aguja(ctx) {
+    const angulo = this.#desviacion * ANGULO_MAXIMO;
+    ctx.save();
+    ctx.translate(PIVOTE.x, PIVOTE.y);
+    ctx.rotate(angulo);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(30,18,6,0.25)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(3, 6);
+    ctx.lineTo(3, -172);
+    ctx.stroke();
+    ctx.strokeStyle = '#a8322d';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(0, 24);
+    ctx.lineTo(0, -176);
+    ctx.stroke();
+    ctx.restore();
+    const tapa = ctx.createRadialGradient(PIVOTE.x - 3, PIVOTE.y - 3, 1, PIVOTE.x, PIVOTE.y, 12);
+    tapa.addColorStop(0, '#6a5d4c');
+    tapa.addColorStop(1, '#241f1a');
+    ctx.fillStyle = tapa;
+    ctx.beginPath();
+    ctx.arc(PIVOTE.x, PIVOTE.y, 11, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+const ESCALAS_OSC = Object.freeze({
+  tiempo: Object.freeze([0.1, 0.2, 0.5, 1]), // s/div
+  flujo: Object.freeze([0.02, 0.05, 0.1, 0.2]), // mWb/div
+  fem: Object.freeze([0.05, 0.1, 0.2, 0.5, 1]), // V/div
+});
+const UNIDADES = Object.freeze({ tiempo: 's/div', flujo: 'mWb/div', fem: 'V/div' });
+
+const MUESTRAS_POR_PASO = 2;
+const HZ_MUESTREO = 1 / (SIMULACION.pasoS * MUESTRAS_POR_PASO); // 120 muestras por segundo de tiempo simulado
+const CAPACIDAD = Math.ceil(10 * Math.max(...ESCALAS_OSC.tiempo) * HZ_MUESTREO) + 8;
+const DIV_X = 10;
+const DIV_Y = 6;
+const PANTALLA = Object.freeze({ x0: 46, x1: 382, paneles: [Object.freeze({ y0: 30, y1: 134 }), Object.freeze({ y0: 158, y1: 262 })] });
+
+const textoEscala = (v) => String(v);
+
+/** Osciloscopio de doble trazo: CH1 = Φ_B por espira (mWb), CH2 = ε (V), con base de tiempo y escalas. */
+class Osciloscopio extends InstrumentoCanvas {
+  #flujo = new Float32Array(CAPACIDAD);
+  #fem = new Float32Array(CAPACIDAD);
+  #cabeza = 0;
+  #cantidad = 0;
+  #contador = 0;
+  #congelado = false;
+  #escala = { tiempo: 0.5, flujo: 0.1, fem: 0.2 };
+
+  get congelado() {
+    return this.#congelado;
+  }
+  set congelado(valor) {
+    this.#congelado = Boolean(valor);
+  }
+
+  escala(canal) {
+    return this.#escala[canal];
+  }
+  establecerEscala(canal, valor) {
+    const opciones = ESCALAS_OSC[canal];
+    if (!opciones?.includes(valor)) {
+      throw new ErrorValidacion(`Escala del osciloscopio (${canal})`, valor, {
+        min: opciones?.[0],
+        max: opciones?.at(-1),
+        unidad: UNIDADES[canal] ?? '',
+      });
+    }
+    this.#escala[canal] = valor;
+  }
+
+  /** Se llama tras cada paso fijo de la simulación; guarda una muestra cada MUESTRAS_POR_PASO pasos. */
+  registrar(motor) {
+    if (this.#congelado || this.#contador++ % MUESTRAS_POR_PASO !== 0) return;
+    this.#flujo[this.#cabeza] = motor.flujoPorEspiraMwb;
+    this.#fem[this.#cabeza] = motor.femV;
+    this.#cabeza = (this.#cabeza + 1) % CAPACIDAD;
+    this.#cantidad = Math.min(this.#cantidad + 1, CAPACIDAD);
+  }
+
+  limpiar() {
+    this.#cabeza = 0;
+    this.#cantidad = 0;
+    this.#contador = 0;
+  }
+
+  renderizar(ctx, ancho, alto) {
+    this.escalarAlEspacioDeDiseno(ctx, ancho, alto);
+    ctx.fillStyle = PALETA.baquelita;
+    rectRedondeado(ctx, 2, 2, 396, 296, 14);
+    ctx.fill();
+    ctx.strokeStyle = PALETA.latonMedio;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = PALETA.pantalla;
+    rectRedondeado(ctx, 10, 10, 380, 280, 8);
+    ctx.fill();
+
+    const canales = [
+      { datos: this.#flujo, porDiv: this.#escala.flujo, color: PALETA.trazoFlujo, titulo: 'CH1  Φ por espira', unidad: 'mWb/div' },
+      { datos: this.#fem, porDiv: this.#escala.fem, color: PALETA.trazoFem, titulo: 'CH2  ε', unidad: 'V/div' },
+    ];
+    canales.forEach((canal, i) => {
+      const { y0, y1 } = PANTALLA.paneles[i];
+      this.#reticula(ctx, y0, y1);
+      this.#rotulo(ctx, canal, y0);
+      this.#trazo(ctx, canal, y0, y1);
+    });
+    ctx.fillStyle = '#9fc4ae';
+    ctx.font = '14px "Gill Sans", "Trebuchet MS", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${textoEscala(this.#escala.tiempo)} s/div`, PANTALLA.x1, 281);
+    ctx.textAlign = 'left';
+    ctx.fillText(this.#congelado ? 'Congelado' : 'En vivo', PANTALLA.x0, 281);
+  }
+
+  #reticula(ctx, y0, y1) {
+    const { x0, x1 } = PANTALLA;
+    const dx = (x1 - x0) / DIV_X;
+    const dy = (y1 - y0) / DIV_Y;
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= DIV_X; i++) {
+      ctx.strokeStyle = i === DIV_X / 2 ? '#3b6b51' : PALETA.reticula;
+      ctx.beginPath();
+      ctx.moveTo(x0 + i * dx, y0);
+      ctx.lineTo(x0 + i * dx, y1);
+      ctx.stroke();
+    }
+    for (let j = 0; j <= DIV_Y; j++) {
+      ctx.strokeStyle = j === DIV_Y / 2 ? '#3b6b51' : PALETA.reticula;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0 + j * dy);
+      ctx.lineTo(x1, y0 + j * dy);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = '#3b6b51';
+    const yc = (y0 + y1) / 2;
+    for (let i = 0; i < DIV_X * 5; i++) {
+      ctx.beginPath();
+      ctx.moveTo(x0 + (i * dx) / 5, yc - 2.5);
+      ctx.lineTo(x0 + (i * dx) / 5, yc + 2.5);
+      ctx.stroke();
+    }
+  }
+
+  #rotulo(ctx, { titulo, porDiv, unidad, color }, y0) {
+    ctx.font = '14px "Gill Sans", "Trebuchet MS", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = color;
+    ctx.fillText(`${titulo}   ${textoEscala(porDiv)} ${unidad}`, PANTALLA.x0, y0 - 6);
+    // Marca del cero del canal, en el borde izquierdo de la retícula.
+    const yc = y0 + ((PANTALLA.paneles[0].y1 - PANTALLA.paneles[0].y0) / 2);
+    ctx.beginPath();
+    ctx.moveTo(PANTALLA.x0 - 3, yc);
+    ctx.lineTo(PANTALLA.x0 - 12, yc - 5);
+    ctx.lineTo(PANTALLA.x0 - 12, yc + 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#9fc4ae';
+    ctx.textAlign = 'right';
+    ctx.fillText('0', PANTALLA.x0 - 15, yc + 4);
+    ctx.textAlign = 'left';
+  }
+
+  #trazo(ctx, { datos, porDiv, color }, y0, y1) {
+    const { x0, x1 } = PANTALLA;
+    const muestrasVentana = DIV_X * this.#escala.tiempo * HZ_MUESTREO;
+    const m = Math.min(this.#cantidad, Math.ceil(muestrasVentana));
+    if (m < 2) return;
+    const yc = (y0 + y1) / 2;
+    const pxPorMuestra = (x1 - x0) / muestrasVentana;
+    const pxPorUnidad = (y1 - y0) / DIV_Y / porDiv;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x0, y0, x1 - x0, y1 - y0);
+    ctx.clip();
+    ctx.lineJoin = 'round';
+    for (const [grosor, alfa] of [[3.6, 0.22], [1.4, 1]]) {
+      ctx.globalAlpha = alfa;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = grosor;
+      ctx.beginPath();
+      for (let j = 0; j < m; j++) {
+        const indice = (this.#cabeza - m + j + 2 * CAPACIDAD) % CAPACIDAD;
+        const x = x1 - (m - 1 - j) * pxPorMuestra;
+        const y = yc - datos[indice] * pxPorUnidad;
+        if (j === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+const fmt = (valor, decimales) => {
+  const n = Math.abs(valor) < 0.5 * 10 ** -decimales ? 0 : valor;
+  return n.toFixed(decimales).replace('-', '−');
+};
+
+const SLIDERS = [
+  { id: 'espiras', limites: LIMITES.espiras, dec: 0, leer: (s) => s.bobina.espiras, escribir: (s, v) => (s.bobina.espiras = v) },
+  { id: 'campo', limites: LIMITES.campoT, dec: 2, leer: (s) => s.iman.campoT, escribir: (s, v) => (s.iman.campoT = v) },
+  { id: 'area', limites: LIMITES.areaCm2, dec: 0, leer: (s) => s.bobina.areaCm2, escribir: (s, v) => (s.bobina.areaCm2 = v) },
+  { id: 'resistencia', limites: LIMITES.resistenciaOhm, dec: 0, leer: (s) => s.bobina.resistenciaOhm, escribir: (s, v) => (s.bobina.resistenciaOhm = v) },
+  { id: 'frecuencia', limites: LIMITES.frecuenciaHz, dec: 2, leer: (s) => s.frecuenciaHz, escribir: (s, v) => (s.frecuenciaHz = v) },
+];
+
+const COLUMNAS = [
+  ['t (s)', 2],
+  ['x_imán (cm)', 1],
+  ['v_imán (cm/s)', 1],
+  ['Φ_B por espira (mWb)', 4],
+  ['ε (V)', 3],
+  ['I (mA)', 2],
+];
+
+/** Une el DOM con el modelo: controles, lecturas, instrumentos, bitácora y avisos. */
+class ControladorUI {
+  #doc;
+  #sim;
+  #bitacora;
+  #galv;
+  #osc;
+  #ultimo = new Map();
+  #temporizadorAviso = null;
+
+  constructor(documento, { simulacion, bitacora, galvanometro, osciloscopio }) {
+    this.#doc = documento;
+    this.#sim = simulacion;
+    this.#bitacora = bitacora;
+    this.#galv = galvanometro;
+    this.#osc = osciloscopio;
+  }
+
+  #el = (id) => this.#doc.getElementById(id);
+
+  /** Ejecuta una acción del usuario; los errores del laboratorio se muestran como aviso. */
+  #accion(funcion) {
+    try {
+      funcion();
+    } catch (error) {
+      this.mostrarError(error);
+    }
+  }
+
+  iniciar() {
+    for (const s of SLIDERS) {
+      const el = this.#el(`ctl-${s.id}`);
+      Object.assign(el, { min: s.limites.min, max: s.limites.max, step: s.limites.paso });
+      el.addEventListener('input', () =>
+        this.#accion(() => {
+          s.escribir(this.#sim, Number(el.value));
+          this.#sim.motor.refrescar();
+          this.#mostrarValor(s);
+        }),
+      );
+    }
+    this.#llenarSelect('sel-rango', RANGOS_MA, (v) => `±${v} mA`, (v) => (this.#galv.rangoMa = v), this.#galv.rangoMa);
+    for (const [canal, id, unidad] of [['tiempo', 'sel-tiempo', 's/div'], ['flujo', 'sel-flujo', 'mWb/div'], ['fem', 'sel-fem', 'V/div']]) {
+      this.#llenarSelect(id, ESCALAS_OSC[canal], (v) => `${v} ${unidad}`, (v) => this.#osc.establecerEscala(canal, v), this.#osc.escala(canal));
+    }
+    this.#clic('btn-polaridad', () => {
+      this.#sim.iman.invertirPolaridad();
+      this.#sim.motor.refrescar();
+    });
+    this.#clic('btn-oscilador', () => this.#sim.usarOscilador(!this.#sim.oscilando));
+    this.#clic('btn-reiniciar', () => {
+      this.#sim.reiniciar();
+      this.#galv.reiniciar();
+      this.#osc.limpiar();
+      this.sincronizarControles();
+    });
+    this.#el('chk-frenado').addEventListener('change', (e) => this.#accion(() => (this.#sim.frenadoLenz = e.target.checked)));
+    this.#clic('btn-congelar', () => (this.#osc.congelado = !this.#osc.congelado));
+    this.#clic('btn-registrar', () => {
+      this.#bitacora.registrar(this.#sim.tomarLectura());
+      this.#pintarTabla();
+    });
+    this.#clic('btn-exportar', () => ExportadorCsv.descargar(ExportadorCsv.generar(this.#bitacora.filas)));
+    this.#clic('btn-limpiar', () => {
+      this.#bitacora.limpiar();
+      this.#pintarTabla();
+    });
+    this.sincronizarControles();
+    this.#pintarTabla();
+  }
+
+  #clic(id, accion) {
+    this.#el(id).addEventListener('click', () => this.#accion(accion));
+  }
+
+  #llenarSelect(id, valores, etiqueta, aplicar, actual) {
+    const select = this.#el(id);
+    for (const v of valores) select.add(new Option(etiqueta(v), String(v), false, v === actual));
+    select.addEventListener('change', () =>
+      this.#accion(() => {
+        try {
+          aplicar(Number(select.value));
+        } catch (error) {
+          select.value = String(actual);
+          throw error;
+        }
+      }),
+    );
+  }
+
+  /** Lleva los controles al estado del modelo (al iniciar y tras reiniciar). */
+  sincronizarControles() {
+    for (const s of SLIDERS) {
+      this.#el(`ctl-${s.id}`).value = s.leer(this.#sim);
+      this.#mostrarValor(s);
+    }
+    this.#el('chk-frenado').checked = this.#sim.frenadoLenz;
+  }
+
+  #mostrarValor(s) {
+    const unidad = s.limites.unidad === 'espiras' ? '' : ` ${s.limites.unidad}`;
+    this.#el(`sal-${s.id}`).textContent = `${fmt(s.leer(this.#sim), s.dec)}${unidad}`;
+  }
+
+  #escribir(id, texto) {
+    if (this.#ultimo.get(id) === texto) return;
+    this.#ultimo.set(id, texto);
+    this.#el(id).textContent = texto;
+  }
+
+  /** Refresca lecturas y estados de botones (se llama unas 10 veces por segundo). */
+  actualizarLecturas() {
+    const { motor, iman } = this.#sim;
+    this.#escribir('v-t', fmt(motor.tiempoS, 2));
+    this.#escribir('v-x', fmt(iman.posicionXCm, 1));
+    this.#escribir('v-v', fmt(iman.velocidadCmS, 1));
+    this.#escribir('v-flujo', fmt(motor.flujoPorEspiraMwb, 4));
+    this.#escribir('v-fem', fmt(motor.femV, 3));
+    this.#escribir('v-i', fmt(motor.corrienteMa, 2));
+    this.#escribir('v-p', fmt(motor.potenciaW * 1e3, 3));
+    this.#escribir('v-f', fmt(motor.fuerzaLenzN * 1e3, 2));
+    this.#escribir('lenz-texto', motor.estadoLenz().descripcion);
+    this.#escribir('estado-polaridad', iman.polaridadNorteDerecha ? 'N a la derecha' : 'N a la izquierda');
+    const oscilando = this.#sim.oscilando;
+    this.#escribir('btn-oscilador', oscilando ? 'Detener oscilador' : 'Iniciar oscilador');
+    this.#el('btn-oscilador').setAttribute('aria-pressed', String(oscilando));
+    this.#escribir('btn-congelar', this.#osc.congelado ? 'Continuar' : 'Congelar');
+    this.#el('btn-congelar').setAttribute('aria-pressed', String(this.#osc.congelado));
+  }
+
+  #pintarTabla() {
+    const cuerpo = this.#el('tabla-cuerpo');
+    cuerpo.replaceChildren();
+    this.#bitacora.filas.forEach((fila, indice) => {
+      const tr = this.#doc.createElement('tr');
+      tr.append(this.#celda(String(indice + 1)));
+      for (const [clave, decimales] of COLUMNAS) tr.append(this.#celda(fmt(fila[clave], decimales)));
+      const quitar = this.#doc.createElement('button');
+      quitar.type = 'button';
+      quitar.className = 'quitar';
+      quitar.textContent = 'Quitar';
+      quitar.setAttribute('aria-label', `Quitar la lectura ${indice + 1}`);
+      quitar.addEventListener('click', () =>
+        this.#accion(() => {
+          this.#bitacora.eliminar(indice);
+          this.#pintarTabla();
+        }),
+      );
+      const td = this.#doc.createElement('td');
+      td.append(quitar);
+      tr.append(td);
+      cuerpo.append(tr);
+    });
+    this.#el('bitacora-vacia').hidden = this.#bitacora.cantidad > 0;
+    this.#el('bitacora-contador').textContent = `${this.#bitacora.cantidad} lecturas`;
+  }
+
+  #celda(texto) {
+    const td = this.#doc.createElement('td');
+    td.textContent = texto;
+    return td;
+  }
+
+  mostrarError(error) {
+    const esDelLaboratorio = error instanceof ErrorLaboratorio;
+    if (!esDelLaboratorio) console.error(error);
+    const aviso = this.#el('aviso');
+    aviso.textContent = esDelLaboratorio ? error.message : `Error inesperado: ${error?.message ?? error}`;
+    aviso.hidden = false;
+    clearTimeout(this.#temporizadorAviso);
+    this.#temporizadorAviso = setTimeout(() => (aviso.hidden = true), 6000);
+  }
+}
+
+/** Registro de mediciones. Guarda números sin redondear; el formato es cosa de la vista. */
+class Bitacora {
+  static MAX_FILAS = 500;
+  #filas = [];
+
+  get cantidad() {
+    return this.#filas.length;
+  }
+  get filas() {
+    return [...this.#filas];
+  }
+
+  registrar(fila) {
+    if (this.#filas.length >= Bitacora.MAX_FILAS) {
+      throw new ErrorLaboratorio(`La bitácora está llena (${Bitacora.MAX_FILAS} lecturas). Exporta o limpia antes de seguir.`);
+    }
+    this.#filas.push(Object.freeze({ ...fila }));
+  }
+
+  eliminar(indice) {
+    if (!Number.isInteger(indice) || indice < 0 || indice >= this.#filas.length) {
+      throw new ErrorLaboratorio(`No existe la lectura número ${indice + 1}.`);
+    }
+    this.#filas.splice(indice, 1);
+  }
+
+  limpiar() {
+    this.#filas.length = 0;
+  }
+}
+
+/**
+ * Clase abstracta de todo elemento físico del laboratorio.
+ * Contrato: obtenerLectura() y reiniciar().
+ */
+class ComponenteLaboratorio {
+  #nombre;
+
+  constructor(nombre) {
+    if (new.target === ComponenteLaboratorio) {
+      throw new ErrorNoImplementado('ComponenteLaboratorio', 'constructor (clase abstracta)');
+    }
+    this.#nombre = nombre;
+  }
+
+  get nombre() {
+    return this.#nombre;
+  }
+
+  /** Parámetros actuales como { 'etiqueta (unidad)': valor }. */
+  obtenerLectura() {
+    throw new ErrorNoImplementado(this.constructor.name, 'obtenerLectura');
+  }
+
+  /** Vuelve al estado inicial. */
+  reiniciar() {
+    throw new ErrorNoImplementado(this.constructor.name, 'reiniciar');
+  }
+}
+
+/** Solenoide de cobre centrado en el origen. Su radio sale del área: a = √(A/π). */
+class Bobina extends ComponenteLaboratorio {
+  #espiras = DEFECTO.espiras;
+  #areaCm2 = DEFECTO.areaCm2;
+  #resistenciaOhm = DEFECTO.resistenciaOhm;
+  #inicial;
+
+  constructor(espiras = DEFECTO.espiras, areaCm2 = DEFECTO.areaCm2, resistenciaOhm = DEFECTO.resistenciaOhm) {
+    super('Bobina de cobre');
+    this.#inicial = {
+      espiras: validarRango('Número de espiras', espiras, LIMITES.espiras, { entero: true }),
+      areaCm2: validarRango('Área de la espira', areaCm2, LIMITES.areaCm2),
+      resistenciaOhm: validarRango('Resistencia', resistenciaOhm, LIMITES.resistenciaOhm),
+    };
+    this.reiniciar();
+  }
+
+  /** La bobina está fija en el origen de la mesa. */
+  get posicionXCm() {
+    return 0;
+  }
+
+  get espiras() {
+    return this.#espiras;
+  }
+  set espiras(valor) {
+    this.#espiras = validarRango('Número de espiras', valor, LIMITES.espiras, { entero: true });
+  }
+
+  get areaCm2() {
+    return this.#areaCm2;
+  }
+  set areaCm2(valor) {
+    this.#areaCm2 = validarRango('Área de la espira', valor, LIMITES.areaCm2);
+  }
+  get areaM2() {
+    return this.#areaCm2 * 1e-4;
+  }
+  get radioCm() {
+    return Math.sqrt(this.#areaCm2 / Math.PI);
+  }
+  get radioM() {
+    return this.radioCm / 100;
+  }
+
+  get resistenciaOhm() {
+    return this.#resistenciaOhm;
+  }
+  set resistenciaOhm(valor) {
+    this.#resistenciaOhm = validarRango('Resistencia', valor, LIMITES.resistenciaOhm);
+  }
+
+  get longitudCm() {
+    return GEOMETRIA.longitudBobinaCm;
+  }
+  get longitudM() {
+    return GEOMETRIA.longitudBobinaCm / 100;
+  }
+
+  reiniciar() {
+    this.#espiras = this.#inicial.espiras;
+    this.#areaCm2 = this.#inicial.areaCm2;
+    this.#resistenciaOhm = this.#inicial.resistenciaOhm;
+  }
+
+  obtenerLectura() {
+    return {
+      'N (espiras)': this.#espiras,
+      'A (cm²)': this.#areaCm2,
+      'R (Ω)': this.#resistenciaOhm,
+    };
+  }
+}
+
+/**
+ * Acoplamiento magnético entre el imán y la bobina.
+ *
+ * Imán: cilindro de longitud L magnetizado a lo largo de su eje (remanencia Br, sección Am).
+ * Bobina: N espiras de radio a repartidas uniformemente en una longitud ℓ.
+ *
+ * Por reciprocidad, el enlace de flujo es ψ = N·Φ = ∫ M·B_bobina/I dV. Con el campo axial de
+ * una espira, B = μ0·a²/(2·(a²+z²)^(3/2)), y su integral exacta en z y en la posición de cada
+ * espira, queda una fórmula cerrada con raíces cuadradas (S(u) = √(u²+a²)):
+ *
+ *   ψ(x) = [N·Br·Am / (2ℓ)] · [ S(x+p) − S(x+q) − S(x−q) + S(x−p) ],  p = (L+ℓ)/2,  q = (L−ℓ)/2
+ *
+ * Aproximación: el campo de cada espira se toma sobre el eje a lo largo del imán (válido si el
+ * radio del imán es menor que el de la bobina). Su derivada también es exacta:
+ *
+ *   dψ/dx = [N·Br·Am / (2ℓ)] · [ g(x+p) − g(x+q) − g(x−q) + g(x−p) ],  g(u) = u/S(u)
+ */
+class PerfilFlujo {
+  /** Enlace de flujo ψ = N·Φ en Wb·vuelta, con el centro del imán a xRelCm del centro de la bobina. */
+  static enlaceWb(iman, bobina, xRelCm) {
+    const { k, a, p, q } = PerfilFlujo.#parametros(iman, bobina);
+    const x = xRelCm / 100;
+    const S = (u) => Math.hypot(u, a);
+    return iman.signo * k * (S(x + p) - S(x + q) - S(x - q) + S(x - p));
+  }
+
+  /** Derivada espacial dψ/dx en Wb·vuelta/m. */
+  static dEnlaceDx(iman, bobina, xRelCm) {
+    const { k, a, p, q } = PerfilFlujo.#parametros(iman, bobina);
+    const x = xRelCm / 100;
+    const g = (u) => u / Math.hypot(u, a);
+    return iman.signo * k * (g(x + p) - g(x + q) - g(x - q) + g(x - p));
+  }
+
+  static #parametros(iman, bobina) {
+    const L = iman.longitudCm / 100;
+    const l = bobina.longitudM;
+    return {
+      k: (bobina.espiras * iman.campoT * iman.areaSeccionM2) / (2 * l),
+      a: bobina.radioM,
+      p: (L + l) / 2,
+      q: (L - l) / 2,
+    };
+  }
+}
+
+/**
+ * Contrato de toda fuente que mueve el imán: dice dónde está al final de cada paso
+ * (siguientePosicionCm) y con qué velocidad exacta se mueve en ese instante (velocidadCmS).
+ */
+class FuenteMovimiento {
+  constructor() {
+    if (new.target === FuenteMovimiento) {
+      throw new ErrorNoImplementado('FuenteMovimiento', 'constructor (clase abstracta)');
+    }
+  }
+
+  /** Se llama al tomar el control, con la posición y velocidad actuales del imán. */
+  activar(/* posicionCm, velocidadCmS */) {}
+
+  siguientePosicionCm(/* posicionActualCm, dtS */) {
+    throw new ErrorNoImplementado(this.constructor.name, 'siguientePosicionCm');
+  }
+
+  get velocidadCmS() {
+    throw new ErrorNoImplementado(this.constructor.name, 'velocidadCmS');
+  }
+}
+
+/** El imán sigue (con un pequeño suavizado) la posición que fija el puntero o el teclado. */
+class ArrastreManual extends FuenteMovimiento {
+  #objetivoCm = null;
+  #velocidadCmS = 0;
+
+  activar(posicionCm) {
+    this.#objetivoCm = posicionCm;
+    this.#velocidadCmS = 0;
+  }
+
+  get velocidadCmS() {
+    return this.#velocidadCmS;
+  }
+
+  get objetivoCm() {
+    return this.#objetivoCm;
+  }
+
+  fijarObjetivoCm(cm) {
+    this.#objetivoCm = Math.min(LIMITES.posicionCm.max, Math.max(LIMITES.posicionCm.min, cm));
+  }
+
+  siguientePosicionCm(posicionActualCm, dtS) {
+    if (this.#objetivoCm === null) return posicionActualCm;
+    // Solución exacta de x' = (objetivo − x)/τ para un objetivo constante durante el paso.
+    const tau = SIMULACION.tauSeguimientoS;
+    const nueva = this.#objetivoCm + (posicionActualCm - this.#objetivoCm) * Math.exp(-dtS / tau);
+    this.#velocidadCmS = (this.#objetivoCm - nueva) / tau;
+    return nueva;
+  }
+}
+
+/** Movimiento armónico simple x(t) = A·sen(ωt + φ), que continúa desde la posición y el sentido actuales. */
+class OsciladorArmonico extends FuenteMovimiento {
+  #amplitudBaseCm;
+  #amplitudCm;
+  #frecuenciaHz;
+  #fase = 0;
+  #velocidadCmS = 0;
+
+  constructor(amplitudCm = DEFECTO.amplitudOsciladorCm, frecuenciaHz = DEFECTO.frecuenciaHz) {
+    super();
+    this.#amplitudBaseCm = amplitudCm;
+    this.#amplitudCm = amplitudCm;
+    this.frecuenciaHz = frecuenciaHz;
+  }
+
+  get frecuenciaHz() {
+    return this.#frecuenciaHz;
+  }
+  set frecuenciaHz(valor) {
+    this.#frecuenciaHz = validarRango('Frecuencia del oscilador', valor, LIMITES.frecuenciaHz);
+  }
+  get amplitudCm() {
+    return this.#amplitudCm;
+  }
+  get velocidadCmS() {
+    return this.#velocidadCmS;
+  }
+
+  activar(posicionCm, velocidadCmS) {
+    this.#amplitudCm = Math.max(this.#amplitudBaseCm, Math.abs(posicionCm));
+    const seno = Math.max(-1, Math.min(1, posicionCm / this.#amplitudCm));
+    this.#fase = velocidadCmS >= 0 ? Math.asin(seno) : Math.PI - Math.asin(seno);
+    this.#velocidadCmS = this.#amplitudCm * 2 * Math.PI * this.#frecuenciaHz * Math.cos(this.#fase);
+  }
+
+  siguientePosicionCm(_posicionActualCm, dtS) {
+    const omega = 2 * Math.PI * this.#frecuenciaHz;
+    this.#fase = (this.#fase + omega * dtS) % (2 * Math.PI);
+    this.#velocidadCmS = this.#amplitudCm * omega * Math.cos(this.#fase);
+    return this.#amplitudCm * Math.sin(this.#fase);
+  }
+}
+
+/**
+ * El imán cuelga de un resorte (frecuencia natural f) y la ley de Lenz lo frena de verdad:
+ *   m·x'' = −m·ω²·x + F_Lenz,   F_Lenz = (dψ/dx)·I = −(dψ/dx)²·v / R
+ * La energía mecánica que pierde es exactamente la que disipa la resistencia (P = I²R).
+ */
+class OsciladorFrenadoLenz extends FuenteMovimiento {
+  #iman;
+  #bobina;
+  #frecuenciaHz;
+  #x = 0; // m
+  #v = 0; // m/s
+
+  constructor(iman, bobina, frecuenciaHz = DEFECTO.frecuenciaHz) {
+    super();
+    this.#iman = iman;
+    this.#bobina = bobina;
+    this.frecuenciaHz = frecuenciaHz;
+  }
+
+  get frecuenciaHz() {
+    return this.#frecuenciaHz;
+  }
+  set frecuenciaHz(valor) {
+    this.#frecuenciaHz = validarRango('Frecuencia del oscilador', valor, LIMITES.frecuenciaHz);
+  }
+  get velocidadCmS() {
+    return this.#v * 100;
+  }
+
+  activar(posicionCm, velocidadCmS) {
+    this.#x = posicionCm / 100;
+    this.#v = velocidadCmS / 100;
+  }
+
+  siguientePosicionCm(_posicionActualCm, dtS) {
+    const omega = 2 * Math.PI * this.#frecuenciaHz;
+    const dEnlace = PerfilFlujo.dEnlaceDx(this.#iman, this.#bobina, this.#x * 100);
+    const frenado = (dEnlace * dEnlace) / (this.#bobina.resistenciaOhm * this.#iman.masaKg); // 1/s
+    this.#v = (this.#v - omega * omega * this.#x * dtS) / (1 + frenado * dtS); // frenado implícito: estable
+    this.#x += this.#v * dtS;
+    const tope = LIMITES.posicionCm.max / 100;
+    if (Math.abs(this.#x) > tope) {
+      this.#x = Math.sign(this.#x) * tope;
+      this.#v = 0;
+    }
+    return this.#x * 100;
+  }
+}
+
+/** Imán de barra cilíndrico magnetizado a lo largo de su eje. "Campo B" es su remanencia Br. */
+class Iman extends ComponenteLaboratorio {
+  #posicionCm = 0;
+  #velocidadCmS = 0;
+  #campoT = DEFECTO.campoT;
+  #norteDerecha = true;
+  #inicial;
+
+  constructor(posicionInicialCm = DEFECTO.posicionInicialCm, campoT = DEFECTO.campoT) {
+    super('Imán de barra');
+    this.#inicial = {
+      posicionCm: validarRango('Posición del imán', posicionInicialCm, LIMITES.posicionCm),
+      campoT: validarRango('Campo B del imán', campoT, LIMITES.campoT),
+    };
+    this.reiniciar();
+  }
+
+  get posicionXCm() {
+    return this.#posicionCm;
+  }
+  get velocidadCmS() {
+    return this.#velocidadCmS;
+  }
+  get velocidadMS() {
+    return this.#velocidadCmS / 100;
+  }
+
+  get campoT() {
+    return this.#campoT;
+  }
+  set campoT(valor) {
+    this.#campoT = validarRango('Campo B del imán', valor, LIMITES.campoT);
+  }
+
+  get polaridadNorteDerecha() {
+    return this.#norteDerecha;
+  }
+  /** +1 si el polo norte está a la derecha (flujo positivo hacia +x), −1 si está a la izquierda. */
+  get signo() {
+    return this.#norteDerecha ? 1 : -1;
+  }
+  invertirPolaridad() {
+    this.#norteDerecha = !this.#norteDerecha;
+  }
+
+  get longitudCm() {
+    return GEOMETRIA.longitudImanCm;
+  }
+  get radioCm() {
+    return GEOMETRIA.radioImanCm;
+  }
+  /** Masa del cilindro: densidad × volumen (≈ 0,11 kg). */
+  get masaKg() {
+    const r = GEOMETRIA.radioImanCm / 100;
+    return GEOMETRIA.densidadImanKgM3 * Math.PI * r * r * (GEOMETRIA.longitudImanCm / 100);
+  }
+  get areaSeccionM2() {
+    const r = GEOMETRIA.radioImanCm / 100;
+    return Math.PI * r * r;
+  }
+
+  /**
+   * Mueve el imán a xCm. Si la fuente conoce la velocidad exacta en ese instante se usa;
+   * si no, se estima como (Δx)/Δt.
+   */
+  moverA(xCm, dtS, velocidadCmS = dtS > 0 ? (xCm - this.#posicionCm) / dtS : 0) {
+    validarRango('Posición del imán', xCm, LIMITES.posicionCm);
+    if (!Number.isFinite(velocidadCmS)) throw new ErrorFisico('La velocidad del imán no es un número finito.');
+    this.#velocidadCmS = velocidadCmS;
+    this.#posicionCm = xCm;
+  }
+
+  /** Coloca el imán en xCm sin velocidad (no induce nada). */
+  colocarEn(xCm) {
+    this.#posicionCm = validarRango('Posición del imán', xCm, LIMITES.posicionCm);
+    this.#velocidadCmS = 0;
+  }
+
+  reiniciar() {
+    this.#posicionCm = this.#inicial.posicionCm;
+    this.#velocidadCmS = 0;
+    this.#campoT = this.#inicial.campoT;
+    this.#norteDerecha = true;
+  }
+
+  obtenerLectura() {
+    return {
+      'x_imán (cm)': this.#posicionCm,
+      'v_imán (cm/s)': this.#velocidadCmS,
+      'B_imán (T)': this.#campoT,
+      polaridad: this.#norteDerecha ? 'N a la derecha' : 'N a la izquierda',
+    };
+  }
+}
+
+/**
+ * Ley de Faraday-Lenz:  ε = −N·dΦ/dt,  I = ε/R.
+ * Convención de signos: +x hacia la derecha; el flujo es positivo si va hacia +x; I > 0 es el
+ * sentido antihorario visto desde la derecha, que crea un campo inducido hacia +x.
+ * Se desprecia la autoinducción de la bobina.
+ */
+class MotorFaraday {
+  #iman;
+  #bobina;
+  #tiempoS = 0;
+  #flujoWb = 0; // por espira
+  #dFlujoDtWbS = 0; // por espira
+  #femV = 0;
+  #corrienteA = 0;
+  #potenciaW = 0;
+  #fuerzaN = 0;
+
+  constructor(iman, bobina) {
+    if (!iman || !bobina) throw new ErrorFisico('El motor de inducción necesita un imán y una bobina.');
+    this.#iman = iman;
+    this.#bobina = bobina;
+    this.refrescar();
+  }
+
+  /** Avanza el tiempo un paso y recalcula todas las magnitudes con el estado actual. */
+  avanzar(dtS) {
+    this.#tiempoS += dtS;
+    this.refrescar();
+  }
+
+  /** Recalcula las magnitudes sin avanzar el tiempo (por ejemplo, tras cambiar un parámetro). */
+  refrescar() {
+    const n = this.#bobina.espiras;
+    const x = this.#iman.posicionXCm - this.#bobina.posicionXCm;
+    const dEnlaceDx = PerfilFlujo.dEnlaceDx(this.#iman, this.#bobina, x);
+    this.#flujoWb = PerfilFlujo.enlaceWb(this.#iman, this.#bobina, x) / n;
+    this.#dFlujoDtWbS = (dEnlaceDx / n) * this.#iman.velocidadMS; // dΦ/dt exacta
+    this.#femV = -n * this.#dFlujoDtWbS; // Faraday
+    this.#corrienteA = this.#femV / this.#bobina.resistenciaOhm; // Ohm
+    this.#potenciaW = this.#femV * this.#corrienteA; // = I²R ≥ 0
+    this.#fuerzaN = dEnlaceDx * this.#corrienteA; // fuerza de Lenz sobre el imán: F·v = −P
+  }
+
+  reiniciar() {
+    this.#tiempoS = 0;
+    this.refrescar();
+  }
+
+  get tiempoS() {
+    return this.#tiempoS;
+  }
+  get flujoPorEspiraWb() {
+    return this.#flujoWb;
+  }
+  get flujoPorEspiraMwb() {
+    return this.#flujoWb * 1e3;
+  }
+  get dFlujoDtWbS() {
+    return this.#dFlujoDtWbS;
+  }
+  get femV() {
+    return this.#femV;
+  }
+  get corrienteA() {
+    return this.#corrienteA;
+  }
+  get corrienteMa() {
+    return this.#corrienteA * 1e3;
+  }
+  get potenciaW() {
+    return this.#potenciaW;
+  }
+  get fuerzaLenzN() {
+    return this.#fuerzaN;
+  }
+
+  /** Polos que aparecen en las caras de la bobina para oponerse a la variación del flujo. */
+  estadoLenz() {
+    if (Math.abs(this.corrienteMa) < SIMULACION.umbralCorrienteMa) {
+      return { hayInduccion: false, sentido: 0, poloIzquierdo: null, poloDerecho: null, descripcion: 'Sin variación de flujo: no hay corriente inducida.' };
+    }
+    const sentido = Math.sign(this.#corrienteA); // +1: campo inducido hacia +x (N a la derecha)
+    const flujoAumenta = Math.sign(this.#flujoWb) * this.#dFlujoDtWbS > 0;
+    return {
+      hayInduccion: true,
+      sentido,
+      poloIzquierdo: sentido > 0 ? 'S' : 'N',
+      poloDerecho: sentido > 0 ? 'N' : 'S',
+      descripcion: flujoAumenta
+        ? 'El flujo aumenta: la bobina crea un campo opuesto para frenar el aumento.'
+        : 'El flujo disminuye: la bobina crea un campo del mismo sentido para frenar la disminución.',
+    };
+  }
+}
+
+/** Orquesta el modelo: mueve el imán con la fuente activa y calcula la inducción en pasos fijos. */
+class Simulacion {
+  #iman;
+  #bobina;
+  #motor;
+  #manual = new ArrastreManual();
+  #oscilador = new OsciladorArmonico();
+  #dinamica;
+  #frenado = false;
+  #fuente = this.#manual;
+  #oscilando = false;
+  #acumuladorS = 0;
+
+  constructor(iman = new Iman(), bobina = new Bobina()) {
+    this.#iman = iman;
+    this.#bobina = bobina;
+    this.#motor = new MotorFaraday(iman, bobina);
+    this.#dinamica = new OsciladorFrenadoLenz(iman, bobina);
+    this.#manual.activar(iman.posicionXCm);
+  }
+
+  get iman() {
+    return this.#iman;
+  }
+  get bobina() {
+    return this.#bobina;
+  }
+  get motor() {
+    return this.#motor;
+  }
+  get manual() {
+    return this.#manual;
+  }
+  get oscilador() {
+    return this.#oscilador;
+  }
+  get oscilando() {
+    return this.#oscilando;
+  }
+
+  /** Frecuencia del oscilador (la natural del resorte, si el frenado de Lenz está activo). */
+  get frecuenciaHz() {
+    return this.#oscilador.frecuenciaHz;
+  }
+  set frecuenciaHz(valor) {
+    this.#oscilador.frecuenciaHz = valor;
+    this.#dinamica.frecuenciaHz = valor;
+  }
+
+  /** Si es true, el oscilador es un resorte y la fuerza de Lenz frena al imán de verdad. */
+  get frenadoLenz() {
+    return this.#frenado;
+  }
+  set frenadoLenz(activo) {
+    const nuevo = Boolean(activo);
+    if (nuevo === this.#frenado) return;
+    this.#frenado = nuevo;
+    if (this.#oscilando) this.#tomarControl(this.#fuenteOscilante());
+  }
+
+  #fuenteOscilante() {
+    return this.#frenado ? this.#dinamica : this.#oscilador;
+  }
+
+  #tomarControl(fuente) {
+    this.#fuente = fuente;
+    fuente.activar(this.#iman.posicionXCm, this.#iman.velocidadCmS);
+  }
+
+  usarOscilador(activo) {
+    if (activo === this.#oscilando) return;
+    this.#oscilando = activo;
+    this.#tomarControl(activo ? this.#fuenteOscilante() : this.#manual);
+  }
+
+  /**
+   * Avanza dtRealS segundos de tiempo real en pasos fijos. alPaso(motor, pasoS) se llama tras
+   * cada paso, para que los instrumentos muestreen a una cadencia independiente de los fps.
+   */
+  avanzar(dtRealS, alPaso) {
+    this.#acumuladorS += Math.min(Math.max(dtRealS, 0), SIMULACION.maxFotogramaS);
+    const paso = SIMULACION.pasoS;
+    while (this.#acumuladorS >= paso) {
+      const x = this.#fuente.siguientePosicionCm(this.#iman.posicionXCm, paso);
+      this.#iman.moverA(x, paso, this.#fuente.velocidadCmS);
+      this.#motor.avanzar(paso);
+      alPaso?.(this.#motor, paso);
+      this.#acumuladorS -= paso;
+    }
+  }
+
+  reiniciar() {
+    this.#oscilando = false;
+    this.#frenado = false;
+    this.#fuente = this.#manual;
+    this.#iman.reiniciar();
+    this.#bobina.reiniciar();
+    this.#motor.reiniciar();
+    this.#manual.activar(this.#iman.posicionXCm);
+    this.#acumuladorS = 0;
+  }
+
+  /** Una fila de medición: los componentes aportan sus parámetros de forma polimórfica. */
+  tomarLectura() {
+    const m = this.#motor;
+    return Object.assign(
+      { 't (s)': m.tiempoS },
+      ...[this.#iman, this.#bobina].map((componente) => componente.obtenerLectura()),
+      {
+        'Φ_B por espira (mWb)': m.flujoPorEspiraMwb,
+        'ε (V)': m.femV,
+        'I (mA)': m.corrienteMa,
+        'P (mW)': m.potenciaW * 1e3,
+        'F_Lenz (mN)': m.fuerzaLenzN * 1e3,
+      },
+    );
+  }
+}
+
+/** Contrato de todo elemento que se dibuja en la escena: dibujar(ctx, estado). */
+class Dibujable {
+  constructor() {
+    if (new.target === Dibujable) throw new ErrorNoImplementado('Dibujable', 'constructor (clase abstracta)');
+  }
+
+  /** estado = { iman, bobina, lenz, corrienteMa, fase } */
+  dibujar(/* ctx, estado */) {
+    throw new ErrorNoImplementado(this.constructor.name, 'dibujar');
+  }
+}
+
+const MEDIA_VUELTA = Math.PI;
+
+/**
+ * Bobina en dos capas: la 'trasera' (soportes, tubo, semiarcos izquierdos y cables) se dibuja
+ * antes del imán y la 'frontal' (semiarcos derechos, flechas de corriente y polos inducidos)
+ * después, de modo que el imán pasa por el interior.
+ */
+class BobinaView extends Dibujable {
+  #capa;
+
+  constructor(capa) {
+    super();
+    if (capa !== 'trasera' && capa !== 'frontal') throw new RangeError(`Capa desconocida: ${capa}`);
+    this.#capa = capa;
+  }
+
+  dibujar(ctx, estado) {
+    const geo = this.#geometria(estado.bobina);
+    if (this.#capa === 'trasera') this.#trasera(ctx, geo);
+    else this.#frontal(ctx, geo, estado);
+  }
+
+  #geometria(bobina) {
+    const n = espirasVisibles(bobina.espiras);
+    const ancho = bobina.longitudCm * ESCALA.PX_POR_CM;
+    const ry = bobina.radioCm * ESCALA.PX_POR_CM;
+    const rx = Math.min(14, Math.max(8, ry * 0.2));
+    const xs = Array.from({ length: n }, (_, i) => cmAPx(0) - ancho / 2 + (i * ancho) / (n - 1));
+    return { n, ancho, ry, rx, xs, yc: EJE_Y_PX };
+  }
+
+  #trasera(ctx, { ancho, ry, rx, xs, yc }) {
+    // Soportes de madera.
+    for (const x of [xs[0] + ancho * 0.18, xs[0] + ancho * 0.82]) {
+      const g = ctx.createLinearGradient(x - 8, 0, x + 8, 0);
+      g.addColorStop(0, PALETA.maderaOscura);
+      g.addColorStop(1, PALETA.maderaClara);
+      ctx.fillStyle = g;
+      ctx.fillRect(x - 8, yc + ry - 2, 16, MESA_Y_PX + 10 - (yc + ry - 2));
+    }
+    // Tubo de la bobina (acrílico translúcido).
+    ctx.fillStyle = 'rgba(245,240,220,0.18)';
+    ctx.strokeStyle = 'rgba(60,55,45,0.35)';
+    ctx.lineWidth = 1;
+    rectRedondeado(ctx, xs[0] - rx, yc - ry, ancho + 2 * rx, 2 * ry, rx);
+    ctx.fill();
+    ctx.stroke();
+    // Semiarcos traseros (izquierdos).
+    ctx.lineWidth = 3.4;
+    ctx.strokeStyle = PALETA.cobreOscuro;
+    for (const x of xs) {
+      ctx.beginPath();
+      ctx.ellipse(x, yc, rx, ry, 0, MEDIA_VUELTA / 2, (3 * MEDIA_VUELTA) / 2);
+      ctx.stroke();
+    }
+    // Cables hacia los bornes.
+    const salidas = [
+      { desde: xs[0], hasta: POSTES.izquierdo, color: '#a3302a' },
+      { desde: xs[xs.length - 1], hasta: POSTES.derecho, color: '#26221f' },
+    ];
+    ctx.lineCap = 'round';
+    for (const { desde, hasta, color } of salidas) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3.6;
+      ctx.beginPath();
+      ctx.moveTo(desde, yc + ry);
+      ctx.bezierCurveTo(desde, MESA_Y_PX + 60, hasta.x, hasta.y - 80, hasta.x, hasta.y);
+      ctx.stroke();
+    }
+    ctx.lineCap = 'butt';
+  }
+
+  #frontal(ctx, { ry, rx, xs, yc }, { lenz, corrienteMa, fase }) {
+    // Semiarcos frontales (derechos) con brillo de cobre.
+    for (const [ancho, color] of [[3.4, PALETA.cobre], [1.1, PALETA.cobreClaro]]) {
+      ctx.lineWidth = ancho;
+      ctx.strokeStyle = color;
+      for (const x of xs) {
+        ctx.beginPath();
+        ctx.ellipse(x, yc, rx, ry, 0, -MEDIA_VUELTA / 2, MEDIA_VUELTA / 2);
+        ctx.stroke();
+      }
+    }
+    if (!lenz.hayInduccion) return;
+    this.#flechas(ctx, { ry, rx, xs, yc }, lenz.sentido, corrienteMa, fase);
+    this.#polos(ctx, { xs, ry, yc }, lenz);
+  }
+
+  /** Flechas sobre los semiarcos frontales: sentido = signo de I, velocidad y opacidad = |I|. */
+  #flechas(ctx, { ry, rx, xs, yc }, sentido, corrienteMa, fase) {
+    const intensidad = Math.tanh(Math.abs(corrienteMa) / 8);
+    ctx.fillStyle = `rgba(255,231,168,${(0.55 + 0.45 * intensidad).toFixed(3)})`;
+    ctx.strokeStyle = 'rgba(42,39,36,0.85)';
+    ctx.lineWidth = 1;
+    xs.forEach((x, i) => {
+      for (const desfase of [0, 0.5]) {
+        const u = (((fase + desfase + i * 0.11) % 1) + 1) % 1;
+        // I > 0 baja por el lado frontal; I < 0 sube.
+        const theta = sentido > 0 ? -MEDIA_VUELTA / 2 + u * MEDIA_VUELTA : MEDIA_VUELTA / 2 - u * MEDIA_VUELTA;
+        const tx = -rx * Math.sin(theta) * sentido;
+        const ty = ry * Math.cos(theta) * sentido;
+        punta(ctx, x + rx * Math.cos(theta), yc + ry * Math.sin(theta), Math.atan2(ty, tx), 10, 8);
+        ctx.fill();
+        ctx.stroke();
+      }
+    });
+  }
+
+  /** Etiquetas de los polos que aparecen en las caras de la bobina para oponerse al imán. */
+  #polos(ctx, { xs, ry, yc }, lenz) {
+    const y = yc - ry - 30;
+    const caras = [
+      { x: xs[0] - 34, polo: lenz.poloIzquierdo },
+      { x: xs[xs.length - 1] + 34, polo: lenz.poloDerecho },
+    ];
+    ctx.font = 'italic 13px Georgia, "Times New Roman", serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = PALETA.tinta;
+    ctx.fillText('polos inducidos', cmAPx(0), y - 12);
+    for (const { x, polo } of caras) {
+      ctx.fillStyle = polo === 'N' ? PALETA.polosNorte : PALETA.polosSur;
+      rectRedondeado(ctx, x - 14, y - 12, 28, 24, 3);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(27,23,19,0.9)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.fillStyle = '#f3ead2';
+      ctx.font = 'bold 16px Georgia, "Times New Roman", serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(polo, x, y + 1);
+      ctx.textBaseline = 'alphabetic';
+    }
+    ctx.textAlign = 'left';
+  }
+}
+
+const ANGULOS_SEMILLA = [38, 48, 58, 70, 84, 100, 120]; // grados, alrededor del polo norte (solo se dibujan líneas cerradas)
+const PASO_CM = 0.2;
+
+/**
+ * Líneas de campo del imán, trazadas integrando (RK2) el campo de dos polos puntuales en los
+ * extremos. Se calculan una sola vez en el sistema del imán y se trasladan con él.
+ */
+function calcularLineas() {
+  const h = GEOMETRIA.longitudImanCm / 2;
+  const direccion = (x, y) => {
+    const rn = Math.hypot(x - h, y) ** 3;
+    const rs = Math.hypot(x + h, y) ** 3;
+    const bx = (x - h) / rn - (x + h) / rs;
+    const by = y / rn - y / rs;
+    const modulo = Math.hypot(bx, by);
+    return [bx / modulo, by / modulo];
+  };
+  return ANGULOS_SEMILLA.map((grados) => {
+    const a = (grados * Math.PI) / 180;
+    let x = h + 0.25 * Math.cos(a);
+    let y = 0.25 * Math.sin(a);
+    const puntos = [x, y];
+    for (let paso = 0; paso < 900; paso++) {
+      const [ux, uy] = direccion(x, y);
+      const [mx, my] = direccion(x + (ux * PASO_CM) / 2, y + (uy * PASO_CM) / 2);
+      x += mx * PASO_CM;
+      y += my * PASO_CM;
+      if (Math.hypot(x + h, y) < 0.3) {
+        puntos.push(-h, 0);
+        break;
+      }
+      if (y < 0 || Math.abs(x) > 40 || y > 40) return null; // no se cierra: no se dibuja
+      puntos.push(x, y);
+    }
+    return Float32Array.from(puntos);
+  }).filter(Boolean);
+}
+
+function indiceDeFlecha(linea) {
+  let recorrido = 0;
+  const meta = Math.min(6, linea.length / 4); // aprox. a mitad de la línea o a 6 cm
+  for (let i = 2; i < linea.length; i += 2) {
+    recorrido += Math.hypot(linea[i] - linea[i - 2], linea[i + 1] - linea[i - 1]);
+    if (recorrido >= meta) return i;
+  }
+  return linea.length - 2;
+}
+
+class CampoView extends Dibujable {
+  #lineas = calcularLineas();
+  #flechas = this.#lineas.map(indiceDeFlecha);
+
+  dibujar(ctx, { iman }) {
+    const px = ESCALA.PX_POR_CM;
+    const xc = cmAPx(iman.posicionXCm);
+    const sx = iman.polaridadNorteDerecha ? 1 : -1;
+    const alfa = 0.28 + 0.5 * (iman.campoT / LIMITES.campoT.max);
+    const color = `rgba(36,44,38,${alfa.toFixed(3)})`;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, ESCALA.ANCHO_PX, REGLA.y0 - 6); // las líneas no cruzan la regla
+    ctx.clip();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 1.3;
+    ctx.lineJoin = 'round';
+    for (let l = 0; l < this.#lineas.length; l++) {
+      const linea = this.#lineas[l];
+      for (const sy of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(xc + sx * linea[0] * px, EJE_Y_PX - sy * linea[1] * px);
+        for (let i = 2; i < linea.length; i += 2) ctx.lineTo(xc + sx * linea[i] * px, EJE_Y_PX - sy * linea[i + 1] * px);
+        ctx.stroke();
+        const k = this.#flechas[l];
+        const dx = sx * (linea[k] - linea[k - 2]) * px;
+        const dy = -sy * (linea[k + 1] - linea[k - 1]) * px;
+        punta(ctx, xc + sx * linea[k] * px, EJE_Y_PX - sy * linea[k + 1] * px, Math.atan2(dy, dx), 10, 7);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+}
+
+/** Imán de barra con polos N (rojo) y S (azul), su sombra en la mesa y su posición sobre la regla. */
+class ImanView extends Dibujable {
+  dibujar(ctx, { iman }) {
+    const px = ESCALA.PX_POR_CM;
+    const ancho = iman.longitudCm * px;
+    const alto = iman.radioCm * 2 * px;
+    const xc = cmAPx(iman.posicionXCm);
+    const x0 = xc - ancho / 2;
+    const y0 = EJE_Y_PX - alto / 2;
+
+    // Marca de posición: línea hasta la regla y flecha sobre ella.
+    ctx.save();
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = 'rgba(179,55,47,0.6)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(xc, y0 + alto);
+    ctx.lineTo(xc, REGLA.y0 - 6);
+    ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = PALETA.polosNorte;
+    punta(ctx, xc, REGLA.y0 - 8, Math.PI / 2, 12, 12);
+    ctx.fill();
+
+    // Sombra sobre la mesa.
+    ctx.fillStyle = 'rgba(30,18,6,0.28)';
+    ctx.beginPath();
+    ctx.ellipse(xc, MESA_Y_PX + 22, ancho / 2, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cuerpo: mitad izquierda y derecha con el color de su polo.
+    const izquierdaEsNorte = !iman.polaridadNorteDerecha;
+    ctx.save();
+    rectRedondeado(ctx, x0, y0, ancho, alto, 4);
+    ctx.clip();
+    for (const [inicio, esNorte] of [[x0, izquierdaEsNorte], [xc, !izquierdaEsNorte]]) {
+      const g = ctx.createLinearGradient(0, y0, 0, y0 + alto);
+      g.addColorStop(0, esNorte ? '#d8574d' : '#5a8fcf');
+      g.addColorStop(1, esNorte ? '#8f2620' : '#1f4673');
+      ctx.fillStyle = g;
+      ctx.fillRect(inicio, y0, ancho / 2, alto);
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.2)';
+    ctx.fillRect(x0, y0 + 3, ancho, 5);
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.fillRect(xc - 0.5, y0, 1, alto);
+    ctx.restore();
+    ctx.strokeStyle = '#1b1713';
+    ctx.lineWidth = 1.6;
+    rectRedondeado(ctx, x0, y0, ancho, alto, 4);
+    ctx.stroke();
+
+    ctx.fillStyle = '#f3ead2';
+    ctx.font = 'bold 22px Georgia, "Times New Roman", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(izquierdaEsNorte ? 'N' : 'S', x0 + ancho / 4, EJE_Y_PX + 1);
+    ctx.fillText(izquierdaEsNorte ? 'S' : 'N', x0 + (3 * ancho) / 4, EJE_Y_PX + 1);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+  }
+}
+
+/** Pared, mesa de madera, regla graduada en cm y bornes. Es estática: se dibuja una vez en una capa. */
+class MesaView extends Dibujable {
+  dibujar(ctx) {
+    this.#pared(ctx);
+    this.#mesa(ctx);
+    this.#regla(ctx);
+    this.#bornes(ctx);
+  }
+
+  #pared(ctx) {
+    const degradado = ctx.createLinearGradient(0, 0, 0, MESA_Y_PX);
+    degradado.addColorStop(0, PALETA.paredClara);
+    degradado.addColorStop(1, PALETA.paredOscura);
+    ctx.fillStyle = degradado;
+    ctx.fillRect(0, 0, ESCALA.ANCHO_PX, MESA_Y_PX);
+    // Guías verticales cada 5 cm: permiten leer la posición del imán sobre la pared.
+    ctx.save();
+    ctx.setLineDash([3, 7]);
+    for (let cm = -25; cm <= 25; cm += 5) {
+      ctx.strokeStyle = cm === 0 ? 'rgba(42,39,36,0.38)' : 'rgba(42,39,36,0.16)';
+      ctx.lineWidth = cm === 0 ? 1.4 : 1;
+      ctx.beginPath();
+      ctx.moveTo(cmAPx(cm), 40);
+      ctx.lineTo(cmAPx(cm), MESA_Y_PX);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  #mesa(ctx) {
+    const alto = ESCALA.ALTO_PX - MESA_Y_PX;
+    const degradado = ctx.createLinearGradient(0, MESA_Y_PX, 0, ESCALA.ALTO_PX);
+    degradado.addColorStop(0, PALETA.maderaClara);
+    degradado.addColorStop(1, PALETA.maderaOscura);
+    ctx.fillStyle = degradado;
+    ctx.fillRect(0, MESA_Y_PX, ESCALA.ANCHO_PX, alto);
+    // Veta de la madera (determinista).
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(58,32,12,0.12)';
+    for (let i = 0; i < 26; i++) {
+      const y = MESA_Y_PX + 14 + i * 10.6;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.bezierCurveTo(320, y + Math.sin(i * 1.9) * 5, 900, y - Math.cos(i * 1.3) * 6, ESCALA.ANCHO_PX, y + Math.sin(i) * 3);
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(255,240,210,0.35)';
+    ctx.fillRect(0, MESA_Y_PX, ESCALA.ANCHO_PX, 3);
+    ctx.fillStyle = PALETA.maderaBorde;
+    ctx.fillRect(0, ESCALA.ALTO_PX - 16, ESCALA.ANCHO_PX, 16);
+  }
+
+  #regla(ctx) {
+    const { x0, x1, y0, alto } = REGLA;
+    ctx.fillStyle = 'rgba(30,18,6,0.35)';
+    ctx.fillRect(x0 + 3, y0 + 4, x1 - x0, alto);
+    ctx.fillStyle = PALETA.papel;
+    ctx.fillRect(x0, y0, x1 - x0, alto);
+    ctx.strokeStyle = '#6e6246';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, alto - 1);
+    ctx.strokeStyle = PALETA.tinta;
+    ctx.fillStyle = PALETA.tinta;
+    ctx.textAlign = 'center';
+    for (let cm = -26; cm <= 26; cm++) {
+      const x = cmAPx(cm);
+      if (x < x0 + 4 || x > x1 - 4) continue;
+      const largo = cm % 10 === 0 ? 28 : cm % 5 === 0 ? 19 : 11;
+      ctx.lineWidth = cm % 10 === 0 ? 1.8 : 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y0);
+      ctx.lineTo(x, y0 + largo);
+      ctx.stroke();
+      const mitad = cmAPx(cm + 0.5);
+      if (mitad < x1 - 4) {
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(mitad, y0);
+        ctx.lineTo(mitad, y0 + 6);
+        ctx.stroke();
+      }
+      if (cm % 5 === 0) {
+        ctx.font = `${cm === 0 ? 'bold ' : ''}15px Georgia, "Times New Roman", serif`;
+        ctx.fillText(String(cm).replace('-', '−'), x, y0 + 48);
+      }
+    }
+    ctx.font = 'italic 14px Georgia, "Times New Roman", serif';
+    ctx.fillText('cm', cmAPx(-22.5), y0 + 48);
+    ctx.textAlign = 'left';
+  }
+
+  #bornes(ctx) {
+    const datos = [
+      { ...POSTES.izquierdo, tapa: '#a3302a' },
+      { ...POSTES.derecho, tapa: '#1f1c1a' },
+    ];
+    for (const { x, y, tapa } of datos) {
+      const metal = ctx.createRadialGradient(x - 4, y - 4, 2, x, y, 15);
+      metal.addColorStop(0, PALETA.latonClaro);
+      metal.addColorStop(1, PALETA.latonOscuro);
+      ctx.fillStyle = 'rgba(30,18,6,0.4)';
+      ctx.beginPath();
+      ctx.arc(x + 3, y + 4, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = metal;
+      ctx.beginPath();
+      ctx.arc(x, y, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = tapa;
+      ctx.beginPath();
+      ctx.arc(x, y, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.beginPath();
+      ctx.arc(x - 3, y - 3, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(30,18,6,0.75)';
+    ctx.font = 'italic 14px Georgia, "Times New Roman", serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('al galvanómetro', (POSTES.izquierdo.x + POSTES.derecho.x) / 2, POSTES.izquierdo.y + 5);
+    ctx.textAlign = 'left';
+  }
+}
+
+const crearCanvasDom = (ancho, alto) => {
+  const canvas = document.createElement('canvas');
+  canvas.width = ancho;
+  canvas.height = alto;
+  return canvas;
+};
+
+/** Compone la mesa de trabajo: capa estática + vistas dinámicas, todas con el contrato Dibujable. */
+class EscenaView {
+  #canvas;
+  #ctx;
+  #fabricaCanvas;
+  #capaEstatica = null;
+  #k = 1;
+  #fase = 0;
+  #vistas = [new CampoView(), new BobinaView('trasera'), new ImanView(), new BobinaView('frontal')];
+
+  constructor(canvas, fabricaCanvas = crearCanvasDom) {
+    this.#canvas = canvas;
+    this.#ctx = canvas.getContext('2d');
+    this.#fabricaCanvas = fabricaCanvas;
+    this.redimensionar(ESCALA.ANCHO_PX, 1);
+  }
+
+  /** Ajusta la resolución interna al tamaño en pantalla (hasta 1.5× de densidad). */
+  redimensionar(anchoCss, densidad = 1) {
+    const ancho = Math.round(Math.min(1920, Math.max(320, anchoCss * Math.min(densidad, 1.5))));
+    this.#k = ancho / ESCALA.ANCHO_PX;
+    this.#canvas.width = ancho;
+    this.#canvas.height = Math.round(ESCALA.ALTO_PX * this.#k);
+    const capa = this.#fabricaCanvas(this.#canvas.width, this.#canvas.height);
+    const ctx = capa.getContext('2d');
+    ctx.setTransform(this.#k, 0, 0, this.#k, 0, 0);
+    new MesaView().dibujar(ctx);
+    this.#capaEstatica = capa;
+  }
+
+  /** Las flechas giran con el signo de I y con una velocidad que crece con |I|. */
+  avanzarFlechas(dtS, corrienteMa) {
+    const sentido = Math.sign(corrienteMa);
+    this.#fase = (this.#fase + sentido * (0.2 + 1.8 * Math.tanh(Math.abs(corrienteMa) / 20)) * dtS) % 1;
+  }
+
+  dibujar(simulacion) {
+    const ctx = this.#ctx;
+    const motor = simulacion.motor;
+    const estado = {
+      iman: simulacion.iman,
+      bobina: simulacion.bobina,
+      lenz: motor.estadoLenz(),
+      corrienteMa: motor.corrienteMa,
+      fase: this.#fase,
+    };
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(this.#capaEstatica, 0, 0);
+    ctx.setTransform(this.#k, 0, 0, this.#k, 0, 0);
+    for (const vista of this.#vistas) vista.dibujar(ctx, estado);
+  }
+
+  /** Convierte un punto de la pantalla a coordenadas lógicas de la escena (1280 × 720). */
+  puntoLogico(clientX, clientY) {
+    const r = this.#canvas.getBoundingClientRect();
+    return {
+      x: ((clientX - r.left) / r.width) * ESCALA.ANCHO_PX,
+      y: ((clientY - r.top) / r.height) * ESCALA.ALTO_PX,
+    };
+  }
+
+  imanContiene(x, y, iman) {
+    const xc = cmAPx(iman.posicionXCm);
+    const mitadAncho = (iman.longitudCm * ESCALA.PX_POR_CM) / 2 + 8;
+    const mitadAlto = iman.radioCm * ESCALA.PX_POR_CM + 14;
+    return Math.abs(x - xc) <= mitadAncho && Math.abs(y - EJE_Y_PX) <= mitadAlto;
+  }
+}
+
+const PERIODO_LECTURAS_MS = 100;
+
+/** Arranca el laboratorio y ejecuta el bucle de animación. */
+class Aplicacion {
+  #doc;
+  #sim = new Simulacion();
+  #bitacora = new Bitacora();
+  #escena;
+  #galv;
+  #osc;
+  #ui;
+  #ultimoMs = null;
+  #ultimaLecturaMs = -Infinity;
+  #alPaso = (motor) => {
+    this.#galv.integrar(motor.corrienteMa, SIMULACION.pasoS);
+    this.#osc.registrar(motor);
+  };
+
+  constructor(documento = document) {
+    this.#doc = documento;
+  }
+
+  iniciar() {
+    const canvas = (id) => this.#doc.getElementById(id);
+    this.#escena = new EscenaView(canvas('lienzo'));
+    this.#galv = new Galvanometro(canvas('canvas-galv'));
+    this.#osc = new Osciloscopio(canvas('canvas-osc'));
+    this.#ui = new ControladorUI(this.#doc, {
+      simulacion: this.#sim,
+      bitacora: this.#bitacora,
+      galvanometro: this.#galv,
+      osciloscopio: this.#osc,
+    });
+    new ControladorEntrada(canvas('lienzo'), this.#escena, this.#sim);
+    this.#ui.iniciar();
+    this.#observarTamanos(canvas);
+    requestAnimationFrame(this.#bucle);
+  }
+
+  #observarTamanos(canvas) {
+    const ajustes = [
+      ['lienzo', (r, d) => this.#escena.redimensionar(r.width, d)],
+      ['canvas-galv', (r, d) => this.#galv.ajustarTamano(r.width, r.height, d)],
+      ['canvas-osc', (r, d) => this.#osc.ajustarTamano(r.width, r.height, d)],
+    ];
+    const observador = new ResizeObserver((entradas) => {
+      for (const { target, contentRect } of entradas) {
+        const ajuste = ajustes.find(([id]) => id === target.id);
+        if (ajuste && contentRect.width > 0) ajuste[1](contentRect, window.devicePixelRatio || 1);
+      }
+    });
+    for (const [id] of ajustes) observador.observe(canvas(id));
+  }
+
+  /** El siguiente fotograma se pide siempre, aunque este falle: un error no congela la simulación. */
+  #bucle = (ahoraMs) => {
+    try {
+      const dt = this.#ultimoMs === null ? 0 : (ahoraMs - this.#ultimoMs) / 1000;
+      this.#ultimoMs = ahoraMs;
+      this.#sim.avanzar(dt, this.#alPaso);
+      this.#escena.avanzarFlechas(dt, this.#sim.motor.corrienteMa);
+      this.#escena.dibujar(this.#sim);
+      this.#galv.dibujar();
+      this.#osc.dibujar();
+      if (ahoraMs - this.#ultimaLecturaMs >= PERIODO_LECTURAS_MS) {
+        this.#ultimaLecturaMs = ahoraMs;
+        this.#ui.actualizarLecturas();
+      }
+    } catch (error) {
+      this.#ui.mostrarError(error);
+    } finally {
+      requestAnimationFrame(this.#bucle);
+    }
+  };
+}
+
+new Aplicacion(document).iniciar();
+
+})();
+</script>
+</body>
+</html>

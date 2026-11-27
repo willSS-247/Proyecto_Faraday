@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inducción electromagnética: ley de Faraday y ley de Lenz</title>
+  <meta name="description" content="Laboratorio virtual de Física III (UPED): un imán que se mueve dentro de una bobina induce una corriente según las leyes de Faraday y Lenz.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%232c2824'/%3E%3Crect x='5' y='12' width='11' height='8' fill='%23b3372f'/%3E%3Crect x='16' y='12' width='11' height='8' fill='%232f5f9a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/laboratorio.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <noscript><p class="sin-js">Este laboratorio necesita JavaScript activado para funcionar.</p></noscript>
+
+  <header class="cabecera">
+    <h1>Inducción electromagnética</h1>
+    <p>Ley de Faraday y ley de Lenz. Laboratorio virtual de Física III, UPED.</p>
+  </header>
+
+  <main class="laboratorio">
+    <section class="panel mesa" aria-labelledby="t-mesa">
+      <h2 id="t-mesa">Mesa de trabajo</h2>
+      <canvas id="lienzo" width="1280" height="720" tabindex="0"
+        aria-label="Mesa de trabajo con un imán de barra y una bobina de cobre. Arrastra el imán con el puntero o muévelo con las flechas izquierda y derecha."></canvas>
+      <p class="pista">Arrastra el imán con el puntero, o muévelo con las flechas del teclado. También puedes iniciar el oscilador.</p>
+      <p id="lenz-texto" class="lenz"></p>
+      <dl class="lecturas">
+        <div class="lectura"><dt>Tiempo</dt><dd><output id="v-t">0.00</output> s</dd></div>
+        <div class="lectura"><dt>Posición del imán</dt><dd><output id="v-x">0.0</output> cm</dd></div>
+        <div class="lectura"><dt>Velocidad</dt><dd><output id="v-v">0.0</output> cm/s</dd></div>
+        <div class="lectura"><dt>Flujo por espira, Φ<sub>B</sub></dt><dd><output id="v-flujo">0.0000</output> mWb</dd></div>
+        <div class="lectura destacada"><dt>Fem inducida, ε</dt><dd><output id="v-fem">0.000</output> V</dd></div>
+        <div class="lectura destacada"><dt>Corriente, I</dt><dd><output id="v-i">0.00</output> mA</dd></div>
+        <div class="lectura"><dt>Potencia, ε·I</dt><dd><output id="v-p">0.000</output> mW</dd></div>
+        <div class="lectura"><dt>Fuerza de Lenz sobre el imán</dt><dd><output id="v-f">0.00</output> mN</dd></div>
+      </dl>
+      <p class="convencion">Convención: +x apunta a la derecha. El flujo es positivo si va hacia +x, e I &gt; 0 es el sentido antihorario visto desde la derecha, que crea un campo inducido hacia +x. Se desprecia la autoinducción de la bobina.</p>
+    </section>
+
+    <section class="panel instrumentos" aria-labelledby="t-instrumentos">
+      <h2 id="t-instrumentos">Instrumentos</h2>
+      <canvas id="canvas-galv" class="instrumento" width="400" height="300" role="img"
+        aria-label="Galvanómetro de cero central que indica el sentido y la magnitud de la corriente inducida."></canvas>
+      <div class="fila-selectores">
+        <div><label for="sel-rango">Rango del galvanómetro</label><select id="sel-rango"></select></div>
+      </div>
+      <canvas id="canvas-osc" class="instrumento" width="400" height="300" role="img"
+        aria-label="Osciloscopio de doble trazo: flujo magnético por espira y fem inducida en función del tiempo."></canvas>
+      <div class="fila-selectores">
+        <div><label for="sel-tiempo">Base de tiempo</label><select id="sel-tiempo"></select></div>
+        <div><label for="sel-flujo">CH1, flujo</label><select id="sel-flujo"></select></div>
+        <div><label for="sel-fem">CH2, fem</label><select id="sel-fem"></select></div>
+      </div>
+      <button type="button" id="btn-congelar" class="boton boton-secundario" aria-pressed="false">Congelar</button>
+    </section>
+
+    <section class="panel controles" aria-labelledby="t-controles">
+      <h2 id="t-controles">Parámetros</h2>
+      <div class="rejilla-controles">
+        <div class="control"><label for="ctl-espiras">Espiras, N</label><input type="range" id="ctl-espiras"><output id="sal-espiras" for="ctl-espiras"></output></div>
+        <div class="control"><label for="ctl-campo">Campo del imán, B</label><input type="range" id="ctl-campo"><output id="sal-campo" for="ctl-campo"></output></div>
+        <div class="control"><label for="ctl-area">Área de la espira, A</label><input type="range" id="ctl-area"><output id="sal-area" for="ctl-area"></output></div>
+        <div class="control"><label for="ctl-resistencia">Resistencia, R</label><input type="range" id="ctl-resistencia"><output id="sal-resistencia" for="ctl-resistencia"></output></div>
+        <div class="control"><label for="ctl-frecuencia">Frecuencia del oscilador</label><input type="range" id="ctl-frecuencia"><output id="sal-frecuencia" for="ctl-frecuencia"></output></div>
+      </div>
+      <div class="casilla">
+        <input type="checkbox" id="chk-frenado">
+        <label for="chk-frenado">Frenado de Lenz sobre el imán</label>
+      </div>
+      <p class="nota">Con el frenado activo, el oscilador es un resorte y la fuerza de Lenz hace que el imán pierda energía, la misma que disipa la resistencia. La frecuencia es entonces la natural del resorte.</p>
+      <p class="nota">B es la remanencia del imán. La polaridad actual es: <strong id="estado-polaridad">N a la derecha</strong>.</p>
+      <div class="botonera">
+        <button type="button" id="btn-polaridad" class="boton">Invertir polaridad</button>
+        <button type="button" id="btn-oscilador" class="boton" aria-pressed="false">Iniciar oscilador</button>
+        <button type="button" id="btn-reiniciar" class="boton boton-secundario">Reiniciar</button>
+      </div>
+    </section>
+
+    <section class="panel bitacora" aria-labelledby="t-bitacora">
+      <h2 id="t-bitacora">Bitácora de mediciones</h2>
+      <div class="botonera">
+        <button type="button" id="btn-registrar" class="boton">Registrar lectura</button>
+        <button type="button" id="btn-exportar" class="boton boton-secundario">Exportar CSV</button>
+        <button type="button" id="btn-limpiar" class="boton boton-secundario">Limpiar</button>
+        <span id="bitacora-contador" class="contador">0 lecturas</span>
+      </div>
+      <p id="bitacora-vacia" class="nota">Aún no hay lecturas. Mueve el imán y pulsa «Registrar lectura».</p>
+      <div class="tabla-envoltorio">
+        <table>
+          <caption class="oculto">Lecturas registradas</caption>
+          <thead>
+            <tr><th scope="col">N.º</th><th scope="col">t (s)</th><th scope="col">x (cm)</th><th scope="col">v (cm/s)</th><th scope="col">Φ<sub>B</sub> (mWb)</th><th scope="col">ε (V)</th><th scope="col">I (mA)</th><th scope="col"><span class="oculto">Acciones</span></th></tr>
+          </thead>
+          <tbody id="tabla-cuerpo"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="aviso" role="alert" hidden></div>
+</body>
+</html>

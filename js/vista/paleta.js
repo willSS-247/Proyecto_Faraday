@@ -1,0 +1,23 @@
+/** Colores de los dibujos. Los mismos valores están como variables en css/laboratorio.css. */
+export const PALETA = Object.freeze({
+  paredClara: '#bcc5b3',
+  paredOscura: '#a4af9f',
+  maderaClara: '#b08a5c',
+  maderaOscura: '#7d5c38',
+  maderaBorde: '#4a3420',
+  latonClaro: '#e0c373',
+  latonMedio: '#b8903a',
+  latonOscuro: '#7a5f22',
+  baquelita: '#2c2824',
+  papel: '#ece6d0',
+  tinta: '#2a2724',
+  cobre: '#b4693a',
+  cobreClaro: '#e0a56e',
+  cobreOscuro: '#7a4423',
+  polosNorte: '#b3372f',
+  polosSur: '#2f5f9a',
+  pantalla: '#0d1511',
+  reticula: '#21402f',
+  trazoFlujo: '#ffd24d',
+  trazoFem: '#62e0d0',
+});

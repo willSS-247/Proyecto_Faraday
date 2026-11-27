@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pruebas del modelo</title>
+  <style>body{font:16px/1.5 system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem}.ok{color:#1b6e3a}.falla{color:#a3302a;font-weight:600}pre{margin:0 0 0 1.5rem;white-space:pre-wrap}</style>
+</head>
+<body>
+  <h1>Pruebas del modelo de inducción</h1>
+  <p id="resumen">Ejecutando…</p>
+  <ul id="lista"></ul>
+  <script type="module">
+    import { pruebas } from './pruebas.js';
+    const lista = document.getElementById('lista');
+    let fallos = 0;
+    for (const { nombre, cuerpo } of pruebas) {
+      const li = document.createElement('li');
+      try { await cuerpo(); li.className = 'ok'; li.textContent = `Correcta: ${nombre}`; }
+      catch (error) { fallos++; li.className = 'falla'; li.textContent = `Falla: ${nombre}`; const pre = document.createElement('pre'); pre.textContent = error.message; li.append(pre); }
+      lista.append(li);
+    }
+    document.getElementById('resumen').textContent = `${pruebas.length - fallos} de ${pruebas.length} pruebas correctas`;
+    document.title = fallos ? 'FALLAN pruebas' : 'Pruebas correctas';
+  </script>
+</body>
+</html>
